@@ -207,10 +207,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .card, .product-media img, .btn, .nav { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
-  /* Hero inline animations and ken-burns zoom */
-  .hero-zoom { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .card, .product-media img, .btn, .nav, .section-reveal, .stagger-card, .hairline-draw { 
+    animation: none !important; 
+    transition: none !important; 
+    opacity: 1 !important; 
+    transform: none !important; 
+  }
+  .hero-zoom { animation: none !important; transform: none !important; }
+  .gold-dust-particle { display: none !important; }
   [style*="animation"] { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
@@ -229,11 +239,247 @@
       box-shadow: 0 10px 30px rgba(31, 41, 55, 0.04);
   }
   .hero-zoom {
-      animation: slowZoom 20s ease-in-out infinite alternate;
+      animation: heroSlowZoom 14s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
   }
-  @keyframes slowZoom {
+  @keyframes heroSlowZoom {
       0% { transform: scale(1); }
-      100% { transform: scale(1.05); }
+      100% { transform: scale(1.08); }
+  }
+  @keyframes heroFadeUp {
+      from {
+          opacity: 0;
+          transform: translateY(20px);
+      }
+      to {
+          opacity: 1;
+          transform: translateY(0);
+      }
+  }
+  @keyframes heroMaskReveal {
+      from {
+          opacity: 0;
+          transform: translateY(100%);
+      }
+      to {
+          opacity: 1;
+          transform: translateY(0);
+      }
+  }
+  @keyframes drawOutward {
+      from {
+          transform: scaleX(0);
+          opacity: 0;
+      }
+      to {
+          transform: scaleX(1);
+          opacity: 1;
+      }
+  }
+  @keyframes goldDriftUp {
+      0% {
+          transform: translateY(0) translateX(0);
+          opacity: 0;
+      }
+      15% {
+          opacity: var(--particle-opacity, 0.35);
+      }
+      85% {
+          opacity: var(--particle-opacity, 0.35);
+      }
+      100% {
+          transform: translateY(-240px) translateX(var(--drift-x, 15px));
+          opacity: 0;
+      }
+  }
+  @keyframes scrollLineDrop {
+      0% {
+          transform: translateY(-100%);
+          opacity: 0;
+      }
+      30% {
+          opacity: 1;
+      }
+      70% {
+          opacity: 1;
+      }
+      100% {
+          transform: translateY(180%);
+          opacity: 0;
+      }
+  }
+  @keyframes bagBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.26) translateY(-4px); }
+      60% { transform: scale(0.92) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+  }
+  @keyframes countPop {
+      0% { transform: scale(0.5); opacity: 0.6; }
+      50% { transform: scale(1.4); }
+      100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes heartPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+  }
+  @keyframes logoIntro {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+  }
+
+  .animate-hero-eyebrow {
+      animation: heroFadeUp 800ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  }
+  .animate-hero-headline {
+      animation: heroMaskReveal 850ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+  }
+  .animate-hero-subtext {
+      animation: heroFadeUp 800ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+  }
+  .animate-hero-button {
+      animation: heroFadeUp 800ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+  }
+  .animate-draw-left {
+      transform-origin: right center;
+      animation: drawOutward 800ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+  }
+  .animate-draw-right {
+      transform-origin: left center;
+      animation: drawOutward 800ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+  }
+
+  .gold-dust-particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #f5d77f 0%, #d4af37 60%, transparent 100%);
+      pointer-events: none;
+      animation: goldDriftUp var(--duration, 12s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) infinite;
+  }
+
+  .scroll-line-runner {
+      animation: scrollLineDrop 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .gold-shimmer-btn {
+      position: relative;
+      overflow: hidden;
+  }
+  .gold-shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.34),
+          transparent
+      );
+      transform: rotate(25deg);
+      transition: left 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+  }
+  .gold-shimmer-btn:hover::after {
+      left: 140%;
+  }
+
+  /* Section Scroll Reveal (Intersection Observer run once) */
+  .section-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1), transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+  }
+  .section-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+  }
+
+  /* Staggered cards (100ms apart) */
+  .stagger-card {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+  }
+  .is-visible .stagger-card,
+  .section-reveal.is-visible .stagger-card {
+      opacity: 1;
+      transform: translateY(0);
+  }
+  .is-visible .stagger-card:nth-child(1),
+  .section-reveal.is-visible .stagger-card:nth-child(1) { transition-delay: 0ms; }
+  .is-visible .stagger-card:nth-child(2),
+  .section-reveal.is-visible .stagger-card:nth-child(2) { transition-delay: 100ms; }
+  .is-visible .stagger-card:nth-child(3),
+  .section-reveal.is-visible .stagger-card:nth-child(3) { transition-delay: 200ms; }
+  .is-visible .stagger-card:nth-child(4),
+  .section-reveal.is-visible .stagger-card:nth-child(4) { transition-delay: 300ms; }
+  .is-visible .stagger-card:nth-child(5),
+  .section-reveal.is-visible .stagger-card:nth-child(5) { transition-delay: 400ms; }
+  .is-visible .stagger-card:nth-child(6),
+  .section-reveal.is-visible .stagger-card:nth-child(6) { transition-delay: 500ms; }
+  .is-visible .stagger-card:nth-child(7),
+  .section-reveal.is-visible .stagger-card:nth-child(7) { transition-delay: 600ms; }
+  .is-visible .stagger-card:nth-child(8),
+  .section-reveal.is-visible .stagger-card:nth-child(8) { transition-delay: 700ms; }
+
+  /* Hairlines and ornaments draw in when visible */
+  .hairline-draw {
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .is-visible .hairline-draw,
+  .section-reveal.is-visible .hairline-draw {
+      transform: scaleX(1);
+  }
+
+  /* Card luxury hover lift & image zoom 1.04 */
+  .luxury-card-hover {
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 600ms cubic-bezier(0.22, 1, 0.36, 1), border-color 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .luxury-card-hover:hover {
+      transform: translateY(-4px);
+  }
+
+  .animate-bag-bounce {
+      animation: bagBounce 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-count-pop {
+      animation: countPop 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-heart-pulse {
+      animation: heartPulse 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-logo-intro {
+      animation: logoIntro 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Luxury Image Blur-Up Loading */
+  .img-blur-up {
+      filter: blur(10px);
+      opacity: 0.8;
+      transition: filter 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: filter, opacity;
+  }
+  .img-blur-up.loaded {
+      filter: blur(0);
+      opacity: 1;
+  }
+
+  /* Gold glow on focus */
+  .gold-focus:focus,
+  .field-input:focus,
+  input:focus-visible,
+  textarea:focus-visible {
+      outline: none;
+      border-color: #d4af37 !important;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.22), 0 0 0 1px rgba(212, 175, 55, 0.6) !important;
+      transition: box-shadow 600ms cubic-bezier(0.22, 1, 0.36, 1), border-color 600ms cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   @keyframes fadeInUp {
       from {
@@ -298,22 +544,23 @@
     display: inline-flex;
     align-items: center;
     padding: 0.5rem 0.25rem;
-    transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: color 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-link-luxury::after {
     content: '';
     position: absolute;
     bottom: 0;
-    left: 50%;
-    width: 0;
+    left: 0;
+    right: 0;
     height: 1.5px;
     background: #d4af37;
-    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-link-luxury:hover::after,
   .nav-link-luxury.is-active::after {
-    width: 100%;
-    left: 0;
+    transform: scaleX(1);
   }
 
   /* Luxury Icon Buttons */

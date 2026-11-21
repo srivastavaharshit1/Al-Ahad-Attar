@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, Heart, ShoppingBag, User, Menu, X, ArrowRight } from 'lucide-react';
@@ -12,23 +12,50 @@ export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [bagBounced, setBagBounced] = useState(false);
+  const [isFirstVisit, setIsFirstVisit] = useState(false);
   const location = useLocation();
   const authContext = useContext(AuthContext);
   const user = authContext?.user;
   const { itemCount } = useCart();
   const { productIds } = useWishlist();
   const { settings } = useStoreSettings();
+  const prevCountRef = useRef(itemCount);
+
+  // First visit logo intro under 1.2s
+  useEffect(() => {
+    try {
+      const visited = sessionStorage.getItem('al_ahad_visited');
+      if (!visited) {
+        setIsFirstVisit(true);
+        sessionStorage.setItem('al_ahad_visited', '1');
+      }
+    } catch {
+      // Storage unavailable in restricted iframe/browser
+    }
+  }, []);
+
+  // Trigger bounce & pop animation when item is added to cart
+  useEffect(() => {
+    if (itemCount > prevCountRef.current) {
+      setBagBounced(true);
+      const timer = setTimeout(() => setBagBounced(false), 700);
+      prevCountRef.current = itemCount;
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = itemCount;
+  }, [itemCount]);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
+      if (window.scrollY > 40) {
         setScrolled(true);
       } else {
         setScrolled(false);
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -78,19 +105,19 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <nav
-        className={`sticky top-0 w-full z-40 transition-all duration-500 ease-in-out ${
+        className={`sticky top-0 w-full z-40 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
             ? 'bg-[#fbf9f5]/95 backdrop-blur-md shadow-[0_4px_25px_rgba(18,28,42,0.06)] border-b border-[#e4dcc8]'
             : 'bg-[#fbf9f5]/90 backdrop-blur-sm border-b border-[#e4dcc8]/40'
         }`}
         id="main-nav"
       >
-        <div className={`flex items-center justify-between px-3 sm:px-5 lg:px-6 xl:px-8 max-w-7xl mx-auto w-full relative transition-all duration-300 ${
+        <div className={`flex items-center justify-between px-3 sm:px-5 lg:px-6 xl:px-8 max-w-7xl mx-auto w-full relative transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled ? 'h-15 sm:h-16 md:h-20' : 'h-16 md:h-[86px]'
         }`}>
 
           {/* Left: Brand Logo */}
-          <div className="shrink-0 flex items-center h-full py-2 mr-2 sm:mr-3 lg:mr-4 xl:mr-6 min-w-0 max-w-[200px] sm:max-w-none">
+          <div className={`shrink-0 flex items-center h-full py-2 mr-2 sm:mr-3 lg:mr-4 xl:mr-6 min-w-0 max-w-[200px] sm:max-w-none ${isFirstVisit ? 'animate-logo-intro' : ''}`}>
             <Link
               to="/"
               className="flex items-center gap-2 h-full min-w-0 rounded-sm group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
@@ -156,9 +183,9 @@ export const Navbar: React.FC = () => {
               aria-label="Cart"
               title="Shopping Cart"
             >
-              <ShoppingBag className="w-5 h-5 text-ink/80 hover:text-accent transition-colors" />
+              <ShoppingBag className={`w-5 h-5 text-ink/80 hover:text-accent transition-colors ${bagBounced ? 'animate-bag-bounce' : ''}`} />
               {itemCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-accent text-ink rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs">
+                <span className={`absolute top-1.5 right-1.5 w-4 h-4 bg-accent text-ink rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs ${bagBounced ? 'animate-count-pop' : ''}`}>
                   {itemCount > 9 ? '9+' : itemCount}
                 </span>
               )}

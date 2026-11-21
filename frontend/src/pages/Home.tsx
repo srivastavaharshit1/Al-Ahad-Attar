@@ -11,6 +11,7 @@ import type { GiftSet } from '../types/giftSet';
 import { getImageUrl } from '../utils/getImageUrl';
 import { sanitizeText } from '../utils/textUtils';
 import { SEO } from '../components/seo/SEO';
+import { useInView } from '../hooks/useInView';
 
 export const Home: React.FC = () => {
   const [data, setData] = useState<HomepageDataResponse | null>(null);
@@ -123,7 +124,7 @@ export const Home: React.FC = () => {
         const attarsSection = data.productSections?.find(sec => sec.section === 'ATTARS' && sec.products && sec.products.length > 0);
         if (!attarsSection) return null;
         return (
-          <div key="attars" className="bg-white">
+          <RevealSection key="attars" className="bg-white">
             <ProductCarousel
               eyebrow="THE ESSENCE"
               heading="Explore Our Attars"
@@ -132,21 +133,21 @@ export const Home: React.FC = () => {
               viewAllUrl="/collections?category=ATTARS"
               defaultType="attar"
             />
-          </div>
+          </RevealSection>
         );
       })()}
 
       {isSectionVisible('categories') && data.categories?.length > 0 && (
-        <div className="bg-[#faf9f8]">
+        <RevealSection className="bg-[#faf9f8]">
           <CategoriesSection categories={data.categories} section={getSection('categories')} />
-        </div>
+        </RevealSection>
       )}
       {/* ── Curated Product Carousels: PERFUMES ── */}
       {(() => {
         const perfumesSection = data.productSections?.find(sec => sec.section === 'PERFUMES_BAKHOOR' && sec.products && sec.products.length > 0);
         if (!perfumesSection) return null;
         return (
-          <div key="perfumes" className="bg-white">
+          <RevealSection key="perfumes" className="bg-white">
             <ProductCarousel
               eyebrow="FINE FRAGRANCES"
               heading="Perfumes & Car Perfumes"
@@ -155,14 +156,14 @@ export const Home: React.FC = () => {
               viewAllUrl="/collections?category=PERFUMES"
               defaultType="perfume"
             />
-          </div>
+          </RevealSection>
         );
       })()}
 
       {(!getSection('brand_story') || getSection('brand_story')?.visible) && (
-        <div className="bg-[#fbf9f5] border-t border-b border-[#e4dcc8]/40">
+        <RevealSection className="bg-[#fbf9f5] border-t border-b border-[#e4dcc8]/40">
           <BrandStorySection section={getSection('brand_story')} />
-        </div>
+        </RevealSection>
       )}
 
       {/* ── Curated Product Carousels: BAKHOOR ── */}
@@ -170,7 +171,7 @@ export const Home: React.FC = () => {
         const bakhoorSection = data.productSections?.find(sec => sec.section === 'CAR_PERFUMES_INCENSE' && sec.products && sec.products.length > 0);
         if (!bakhoorSection) return null;
         return (
-          <div key="car" className="bg-white border-b border-[#e4dcc8]/40">
+          <RevealSection key="car" className="bg-white border-b border-[#e4dcc8]/40">
             <ProductCarousel
               eyebrow="TRADITIONAL AROMAS"
               heading="Bakhoor & Incense Sticks"
@@ -179,38 +180,38 @@ export const Home: React.FC = () => {
               viewAllUrl="/collections?category=BAKHOOR"
               defaultType="bakhoor"
             />
-          </div>
+          </RevealSection>
         );
       })()}
 
       {isSectionVisible('featured_products') && data.featuredProducts?.length > 0 && (
-        <div className="bg-white border-b border-[#e4dcc8]/40">
+        <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
           <FeaturedProductsSection products={data.featuredProducts} section={getSection('featured_products')} />
-        </div>
+        </RevealSection>
       )}
 
       {giftSets.length > 0 && (
-        <div className="bg-[#faf9f8] border-b border-[#e4dcc8]/40">
+        <RevealSection className="bg-[#faf9f8] border-b border-[#e4dcc8]/40">
           <CuratedGiftSetsSection giftSets={giftSets} />
-        </div>
+        </RevealSection>
       )}
 
       {isSectionVisible('promo_banners') && data.promoBanners?.length > 0 && (
-        <div className="bg-[#fbf9f5] border-b border-[#e4dcc8]/40">
+        <RevealSection className="bg-[#fbf9f5] border-b border-[#e4dcc8]/40">
           <PromoBannerSection banners={data.promoBanners} />
-        </div>
+        </RevealSection>
       )}
 
       {isSectionVisible('why_choose_us') && data.whyChooseUsItems?.length > 0 && (
-        <div className="bg-white border-b border-[#e4dcc8]/40">
+        <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
           <WhyChooseUsSection items={data.whyChooseUsItems} section={getSection('why_choose_us')} />
-        </div>
+        </RevealSection>
       )}
 
       {isSectionVisible('testimonials') && data.testimonials?.length > 0 && (
-        <div className="bg-[#fbf9f5]">
+        <RevealSection className="bg-[#fbf9f5]">
           <TestimonialsSection testimonials={data.testimonials} section={getSection('testimonials')} />
-        </div>
+        </RevealSection>
       )}
         </>
       )}
@@ -295,6 +296,36 @@ const HomeSkeleton = () => (
 
 // --- Sections ---
 
+const RevealSection: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
+  const { ref, inView } = useInView(0.06);
+  return (
+    <div ref={ref} className={`section-reveal ${inView ? 'is-visible' : ''} ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+const HERO_PARTICLES = [
+  { left: 8, bottom: 12, size: 3, duration: 11, delay: 0, opacity: 0.35, driftX: 18 },
+  { left: 16, bottom: 25, size: 2.5, duration: 14, delay: 2.5, opacity: 0.28, driftX: -14 },
+  { left: 24, bottom: 8, size: 3.5, duration: 12, delay: 1.2, opacity: 0.4, driftX: 22 },
+  { left: 32, bottom: 30, size: 2, duration: 15, delay: 4, opacity: 0.22, driftX: -10 },
+  { left: 40, bottom: 15, size: 3, duration: 13, delay: 0.8, opacity: 0.32, driftX: 16 },
+  { left: 48, bottom: 5, size: 2.5, duration: 16, delay: 3.2, opacity: 0.25, driftX: -18 },
+  { left: 56, bottom: 22, size: 3.2, duration: 11.5, delay: 1.8, opacity: 0.38, driftX: 12 },
+  { left: 64, bottom: 10, size: 2, duration: 14.5, delay: 5.1, opacity: 0.2, driftX: -16 },
+  { left: 72, bottom: 28, size: 3.5, duration: 12.5, delay: 2.1, opacity: 0.42, driftX: 20 },
+  { left: 80, bottom: 14, size: 2.5, duration: 13.5, delay: 3.8, opacity: 0.3, driftX: -12 },
+  { left: 88, bottom: 18, size: 3, duration: 15.5, delay: 0.5, opacity: 0.36, driftX: 15 },
+  { left: 94, bottom: 6, size: 2, duration: 12, delay: 4.5, opacity: 0.24, driftX: -8 },
+  { left: 12, bottom: 35, size: 2.5, duration: 16, delay: 6, opacity: 0.25, driftX: 14 },
+  { left: 28, bottom: 40, size: 3, duration: 13, delay: 5.5, opacity: 0.32, driftX: -15 },
+  { left: 68, bottom: 38, size: 2.5, duration: 14, delay: 6.2, opacity: 0.28, driftX: 18 },
+  { left: 84, bottom: 42, size: 2, duration: 15, delay: 7.1, opacity: 0.22, driftX: -10 },
+  { left: 45, bottom: 45, size: 3, duration: 12.8, delay: 4.8, opacity: 0.35, driftX: 12 },
+  { left: 58, bottom: 50, size: 2.5, duration: 14.2, delay: 3.5, opacity: 0.3, driftX: -14 },
+];
+
 const HeroSection = ({ heroes }: { heroes: any[], section?: any }) => {
   if (!heroes || heroes.length === 0) return null;
   const heroData = heroes[0];
@@ -309,51 +340,80 @@ const HeroSection = ({ heroes }: { heroes: any[], section?: any }) => {
             src={getImageUrl(heroData.imageUrl)} 
             alt={heroData.title}
             fetchPriority="high"
-            className="w-full h-full object-cover object-[75%_center] md:object-center transition-transform duration-[20000ms] scale-105 hero-zoom" 
+            className="w-full h-full object-cover object-[75%_center] md:object-center hero-zoom" 
           />
         </picture>
-        {/* Pure neutral black overlays — zero blue/navy tint, preserving original natural golden/warm black lighting */}
+        {/* Pure neutral black overlays — zero blue/navy tint */}
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30"></div>
       </div>
+
+      {/* Gold Dust Particles (desktop only, disabled on screens under 768px) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden z-1" aria-hidden="true">
+        {HERO_PARTICLES.map((p, i) => (
+          <div
+            key={i}
+            className="gold-dust-particle"
+            style={{
+              left: `${p.left}%`,
+              bottom: `${p.bottom}%`,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              '--duration': `${p.duration}s`,
+              '--delay': `${p.delay}s`,
+              '--particle-opacity': p.opacity,
+              '--drift-x': `${p.driftX}px`,
+            } as React.CSSProperties}
+          />
+        ))}
+      </div>
       
       {/* Hero Content */}
-      <div className="relative z-10 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto flex flex-col items-center py-14 sm:py-16 md:py-24 animate-fade-up">
+      <div className="relative z-10 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto flex flex-col items-center py-14 sm:py-16 md:py-24">
         {/* Eyebrow */}
-        <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
-          <span className="w-5 sm:w-8 h-px bg-accent/70" aria-hidden="true" />
+        <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5 animate-hero-eyebrow">
+          <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-left" aria-hidden="true" />
           <span className="text-accent text-[10px] sm:text-[11px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] font-medium">
             {sanitizeText(heroData.badge || 'LUXURY ARABIC FRAGRANCE')}
           </span>
-          <span className="w-5 sm:w-8 h-px bg-accent/70" aria-hidden="true" />
+          <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-right" aria-hidden="true" />
         </div>
 
-        {/* Main Headline */}
-        <h1 className="font-headline-lg text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white mb-4 sm:mb-6 leading-[1.12] font-normal tracking-tight [text-shadow:_0_3px_20px_rgba(0,0,0,0.5)]">
-          {sanitizeText(heroData.title)}
-        </h1>
+        {/* Main Headline revealed line by line from a mask */}
+        <div className="overflow-hidden mb-4 sm:mb-6">
+          <h1 className="font-headline-lg text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[1.12] font-normal tracking-tight [text-shadow:_0_3px_20px_rgba(0,0,0,0.5)] animate-hero-headline block">
+            {sanitizeText(heroData.title)}
+          </h1>
+        </div>
 
         {/* Subtitle */}
-        <p className="font-body-md text-sm sm:text-base md:text-lg text-white/90 mb-3 sm:mb-4 max-w-2xl font-light leading-relaxed">
+        <p className="font-body-md text-sm sm:text-base md:text-lg text-white/90 mb-3 sm:mb-4 max-w-2xl font-light leading-relaxed animate-hero-subtext">
           {sanitizeText(heroData.subtitle)}
         </p>
 
         {/* Description (desktop) */}
         {heroData.description && (
-          <p className="font-body-md text-xs sm:text-sm text-white/70 mb-6 sm:mb-8 max-w-xl font-light leading-relaxed hidden sm:block">
+          <p className="font-body-md text-xs sm:text-sm text-white/70 mb-6 sm:mb-8 max-w-xl font-light leading-relaxed hidden sm:block animate-hero-subtext">
             {sanitizeText(heroData.description)}
           </p>
         )}
 
         {/* CTA Button */}
-        <div className="flex items-center justify-center mt-3 sm:mt-4">
+        <div className="flex items-center justify-center mt-3 sm:mt-4 animate-hero-button">
           <Link 
             to={heroData.buttonUrl || "/collections"} 
-            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-label-md uppercase tracking-[0.2em] font-semibold bg-accent text-[#121c2a] hover:bg-accent-hover hover:shadow-lg active:scale-95 transition-all duration-300 group shadow-md"
+            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-label-md uppercase tracking-[0.2em] font-semibold bg-accent text-[#121c2a] hover:bg-accent-hover hover:shadow-lg active:scale-95 transition-all duration-300 group shadow-md gold-shimmer-btn"
           >
             <span>Explore</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
+        </div>
+      </div>
+
+      {/* Animated Scroll Indicator Line */}
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 pointer-events-none opacity-70 hover:opacity-100 transition-opacity">
+        <div className="w-px h-7 bg-accent/30 relative overflow-hidden">
+          <div className="w-full h-3 bg-accent scroll-line-runner absolute top-0 left-0 rounded-full" />
         </div>
       </div>
     </section>
@@ -369,11 +429,11 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
     <section className="py-16 md:py-24 px-4 md:px-8 max-w-7xl mx-auto">
       <div className="text-center mb-14 md:mb-18">
         <div className="inline-flex items-center gap-3 mb-3">
-          <span className="w-5 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.35em] block">
             {section?.subtitle || 'THE COLLECTIONS'}
           </span>
-          <span className="w-5 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
         <h2 className="font-headline-lg text-3xl sm:text-4xl md:text-5xl text-ink font-normal tracking-wide">
           {section?.title || 'Featured Categories'}
@@ -387,51 +447,53 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
         {displayCategories.map((cat) => (
-          <Link 
-            key={cat.id} 
-            to={cat.homepageButtonUrl || `/category/${cat.type.toLowerCase()}`} 
-            className="group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[#e4dcc8]/60 hover:border-accent/40 flex flex-col justify-end transition-all duration-500 shadow-sm hover:shadow-[0_16px_40px_rgba(18,28,42,0.12)]"
-          >
-            <div className="absolute inset-0 bg-black">
-              <picture>
-                {cat.mobileImageUrl && <source media="(max-width: 768px)" srcSet={getImageUrl(cat.mobileImageUrl)} />}
-                {cat.desktopImageUrl ? (
-                  <img 
-                    src={getImageUrl(cat.desktopImageUrl)} 
-                    alt={cat.homepageTitle || cat.name} 
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-[1400ms] cubic-bezier(0.16,1,0.3,1) group-hover:scale-108"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center opacity-40">
-                    <Sparkles className="w-16 h-16 text-white mb-4 stroke-[1.2]" />
-                  </div>
+          <div key={cat.id} className="stagger-card">
+            <Link 
+              to={cat.homepageButtonUrl || `/category/${cat.type.toLowerCase()}`} 
+              className="group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[#e4dcc8]/60 hover:border-accent/40 flex flex-col justify-end transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-sm hover:shadow-[0_16px_40px_rgba(18,28,42,0.12)] block"
+            >
+              <div className="absolute inset-0 bg-black overflow-hidden">
+                <picture>
+                  {cat.mobileImageUrl && <source media="(max-width: 768px)" srcSet={getImageUrl(cat.mobileImageUrl)} />}
+                  {cat.desktopImageUrl ? (
+                    <img 
+                      src={getImageUrl(cat.desktopImageUrl)} 
+                      alt={cat.homepageTitle || cat.name} 
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center opacity-40">
+                      <Sparkles className="w-16 h-16 text-white mb-4 stroke-[1.2]" />
+                    </div>
+                  )}
+                </picture>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-600"></div>
+              </div>
+              
+              <div className="relative z-10 p-6 md:p-8 text-center flex flex-col items-center">
+                <span className="text-[9px] text-accent uppercase tracking-[0.25em] font-medium mb-2">
+                  COLLECTION
+                </span>
+                <h3 className="font-headline-md text-2xl md:text-3xl text-white mb-2 font-normal tracking-wide group-hover:text-accent transition-colors duration-300">
+                  {cat.homepageTitle || (cat.name.toLowerCase() === 'bakhoor' ? 'Bakhoor & Incense Stick' : cat.name.toLowerCase() === 'perfumes' ? 'Perfumes & Car Perfumes' : cat.name)}
+                </h3>
+                {cat.homepageSubtitle && (
+                  <p className="text-white/80 font-body-sm text-xs sm:text-sm mb-4 italic leading-relaxed max-w-[90%] mx-auto">
+                    {cat.homepageSubtitle}
+                  </p>
                 )}
-              </picture>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500"></div>
-            </div>
-            
-            <div className="relative z-10 p-6 md:p-8 text-center flex flex-col items-center">
-              <span className="text-[9px] text-accent uppercase tracking-[0.25em] font-medium mb-2">
-                COLLECTION
-              </span>
-              <h3 className="font-headline-md text-2xl md:text-3xl text-white mb-2 font-normal tracking-wide group-hover:text-accent transition-colors duration-300">
-                {cat.homepageTitle || (cat.name.toLowerCase() === 'bakhoor' ? 'Bakhoor & Incense Stick' : cat.name.toLowerCase() === 'perfumes' ? 'Perfumes & Car Perfumes' : cat.name)}
-              </h3>
-              {cat.homepageSubtitle && (
-                <p className="text-white/80 font-body-sm text-xs sm:text-sm mb-4 italic leading-relaxed max-w-[90%] mx-auto">
-                  {cat.homepageSubtitle}
-                </p>
-              )}
-              <span className="inline-flex items-center gap-2 text-[10px] text-accent uppercase tracking-[0.2em] font-semibold border-b border-accent/40 pb-0.5 group-hover:border-accent group-hover:gap-3 transition-all duration-300">
-                {cat.homepageButtonText || 'EXPLORE COLLECTION'}
-                <span className="text-xs transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </span>
-            </div>
-          </Link>
+                <span className="relative inline-flex items-center gap-2 text-[10px] text-accent uppercase tracking-[0.2em] font-semibold pb-1 group-hover:gap-3 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                  <span>{cat.homepageButtonText || 'EXPLORE COLLECTION'}</span>
+                  <span className="text-xs transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">→</span>
+                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-accent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+                </span>
+              </div>
+            </Link>
+          </div>
         ))}
       </div>
     </section>
@@ -445,7 +507,7 @@ const BrandStorySection = ({ section }: { section?: any }) => {
         {/* Left: Framed Brand Image */}
         <div className="lg:col-span-6 relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[3/4] overflow-hidden rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.08)] border border-[#e4dcc8] group bg-[#f5f1e8]">
           <div 
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-[1200ms] group-hover:scale-105" 
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" 
             style={{ backgroundImage: `url('${section?.imageUrl ? getImageUrl(section.imageUrl) : 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1887&auto=format&fit=crop'}')` }}
           ></div>
           <div className="absolute inset-0 border border-accent/20 m-2.5 sm:m-3 pointer-events-none rounded-[1px]"></div>
@@ -455,11 +517,11 @@ const BrandStorySection = ({ section }: { section?: any }) => {
         <div className="lg:col-span-6 flex flex-col justify-center">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+              <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
               <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] block font-medium">
                 {sanitizeText(section?.subtitle || 'OUR HERITAGE')}
               </span>
-              <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+              <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
             </div>
             <h2 className="font-serif text-2xl xs:text-3xl sm:text-4xl md:text-5xl text-ink mb-4 sm:mb-6 leading-[1.18] font-normal whitespace-pre-line tracking-tight">
               {sanitizeText(section?.title || 'The Art of Fine \nPerfumery')}
@@ -491,11 +553,11 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12 border-b border-[#121c2a]/10 pb-5 sm:pb-6">
         <div>
           <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
-            <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+            <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
             <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] block font-medium">
               {sanitizeText(section?.subtitle || 'SIGNATURE SCENTS')}
             </span>
-            <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+            <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
             {sanitizeText(section?.title || 'Featured Products')}
@@ -518,7 +580,7 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
       {/* 2-Column Mobile Grid / 4-Column Desktop Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8">
         {displayProducts.map(product => (
-          <div key={product.id} className="w-full">
+          <div key={product.id} className="w-full stagger-card">
             <ProductCard product={product} />
           </div>
         ))}
@@ -544,11 +606,11 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12 border-b border-[#121c2a]/10 pb-5 sm:pb-6">
         <div>
           <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
-            <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+            <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
             <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] block font-medium">
               BESPOKE PRESENTATION
             </span>
-            <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+            <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
             Curated Gift Sets
@@ -569,7 +631,7 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
       {/* Responsive Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
         {giftSets.slice(0, 4).map(gs => (
-          <div key={gs.id} className="w-full">
+          <div key={gs.id} className="w-full stagger-card">
             <GiftSetCard giftSet={gs} />
           </div>
         ))}
@@ -619,7 +681,7 @@ const PromoBannerSection = ({ banners }: { banners: any[] }) => {
           {banner.buttonUrl && (
             <Link 
               to={banner.buttonUrl} 
-              className="bg-[#cda64b] text-[#0a1118] px-8 sm:px-10 py-3 sm:py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#b8913d] hover:scale-[1.02] shadow-[0_4px_20px_rgba(205,166,75,0.3)] transition-all duration-300 rounded-[2px]"
+              className="bg-[#cda64b] text-[#0a1118] px-8 sm:px-10 py-3 sm:py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#b8913d] hover:scale-[1.02] shadow-[0_4px_20px_rgba(205,166,75,0.3)] transition-all duration-300 rounded-[2px] gold-shimmer-btn"
             >
               {sanitizeText(banner.buttonText || 'EXPLORE PRODUCTS')}
             </Link>
@@ -647,11 +709,11 @@ const WhyChooseUsSection = ({ items, section }: { items: any[], section?: any })
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
       <div className="text-center mb-10 sm:mb-12">
         <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
-          <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] block font-medium">
             {sanitizeText(section?.subtitle || 'THE AL AHAD PROMISE')}
           </span>
-          <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
         <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
           {sanitizeText(section?.title || 'Why Choose Al Ahad Attars')}
@@ -663,7 +725,7 @@ const WhyChooseUsSection = ({ items, section }: { items: any[], section?: any })
         {displayItems.map((item) => (
           <div
             key={item.id}
-            className="flex flex-col items-center p-4 sm:p-6 bg-white rounded-[2px] border border-[#e4dcc8]/70 shadow-xs hover:border-accent/40 hover:shadow-sm transition-all duration-300"
+            className="stagger-card flex flex-col items-center p-4 sm:p-6 bg-white rounded-[2px] border border-[#e4dcc8]/70 shadow-xs hover:border-accent/40 hover:shadow-sm hover:-translate-y-1 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-accent/10 border border-accent/25 flex items-center justify-center mb-3 sm:mb-4 shrink-0">
               {getWhyIcon(item.icon, item.title)}
@@ -688,11 +750,11 @@ const TestimonialsSection = ({ testimonials, section }: { testimonials: any[], s
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto overflow-hidden relative">
       <div className="text-center mb-10 sm:mb-14">
         <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
-          <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] block font-medium">
             {sanitizeText(section?.subtitle || 'TESTIMONIALS')}
           </span>
-          <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+          <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
         <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
           {sanitizeText(section?.title || 'Client Experiences')}

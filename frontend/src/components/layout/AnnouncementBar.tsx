@@ -25,7 +25,7 @@ export const AnnouncementBar: React.FC = () => {
         setTimeout(() => {
           setCurrentIndex((prev) => (prev + 1) % activePromotions.length);
           setFadeState('enter');
-        }, 500); // 500ms exit transition
+        }, 650); // 650ms exit cross-fade
         
       }, 4500); // Wait 4.5s before transitioning
     };
@@ -78,10 +78,10 @@ export const AnnouncementBar: React.FC = () => {
         <div className="absolute inset-0 flex justify-center items-center w-full">
           <Link
             to="/offers"
-            className={`flex items-center justify-center gap-2.5 transition-all duration-500 ease-in-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-xs w-full px-4 absolute overflow-hidden ${
+            className={`flex items-center justify-center gap-2.5 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white rounded-xs w-full px-4 absolute overflow-hidden ${
               fadeState === 'enter'
                 ? 'opacity-100 translate-y-0'
-                : 'opacity-0 -translate-y-3 pointer-events-none'
+                : 'opacity-0 -translate-y-2 pointer-events-none'
             }`}
           >
             <span aria-hidden="true" className="text-white text-xs shrink-0">{getPromoIcon(promo)}</span>

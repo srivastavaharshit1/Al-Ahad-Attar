@@ -22,6 +22,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
   const navigate = useNavigate();
   const [showBottleModal, setShowBottleModal] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [heartPulsing, setHeartPulsing] = useState(false);
   // For Product details (ProductResponse)
   const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null;
   
@@ -34,6 +36,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
   }
 
   const image = selectedImage || '';
+  const secondaryImage = product.images && product.images.length > 1 
+    ? (typeof product.images[1] === 'string' ? (product.images[1] as string) : (product.images[1] as any)?.imageUrl || null) 
+    : null;
 
   // ── Preferred-size resolution ─────────────────────────────────────────────
   // For Attar products: prefer the 6ml variant.  For Perfume products: prefer 60ml.
@@ -160,6 +165,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!variantId) return;
+    setHeartPulsing(true);
+    setTimeout(() => setHeartPulsing(false), 600);
     if (inWishlist) {
       removeFromWishlist(variantId.toString());
     } else {
@@ -176,7 +183,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
         selectedSize={size}
         productType={isPerfume ? 'PERFUME' : isAttar ? 'ATTAR' : ''}
       />
-      <div className="group flex flex-col bg-white rounded-[2px] border border-[#e4dcc8]/70 hover:border-accent/50 transition-all duration-500 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_16px_36px_rgba(18,28,42,0.08)] overflow-hidden h-full">
+      <div className="group flex flex-col bg-white rounded-[2px] border border-[#e4dcc8]/70 hover:border-accent/50 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_16px_36px_rgba(18,28,42,0.08)] overflow-hidden h-full">
         {/* 1:1 Image Container */}
         <div className="product-media relative aspect-square bg-[#f5f1e8] overflow-hidden">
           {/* Promo / Featured Badges */}
@@ -204,7 +211,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
             <Heart
               className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors duration-300 ${
                 inWishlist ? 'text-accent fill-accent' : 'text-ink/80 hover:text-accent'
-              }`}
+              } ${heartPulsing ? 'animate-heart-pulse' : ''}`}
             />
           </button>
 
@@ -223,16 +230,28 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
             className="block w-full h-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             {image && !imageError ? (
-              <img
-                src={getImageUrl(image)}
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-[1200ms] cubic-bezier(0.16,1,0.3,1) group-hover:scale-106"
-                loading="lazy"
-                decoding="async"
-                onError={() => {
-                  setImageError(true);
-                }}
-              />
+              <div className="relative w-full h-full">
+                <img
+                  src={getImageUrl(image)}
+                  alt={product.name}
+                  className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] img-blur-up ${imageLoaded ? 'loaded' : ''}`}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={() => setImageLoaded(true)}
+                  onError={() => {
+                    setImageError(true);
+                  }}
+                />
+                {secondaryImage && (
+                  <img
+                    src={getImageUrl(secondaryImage)}
+                    alt={`${product.name} alternate view`}
+                    className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] pointer-events-none"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </div>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-[#f8f5ec]">
                 <Sparkles className="w-8 h-8 text-accent/70 mb-2 stroke-[1.5]" />
@@ -242,7 +261,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
           </Link>
 
           {/* Desktop Floating Action Bar on Hover */}
-          <div className="absolute bottom-0 left-0 w-full p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-out hidden md:flex gap-2 z-10 bg-gradient-to-t from-black/25 via-transparent to-transparent">
+          <div className="absolute bottom-0 left-0 w-full p-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hidden md:flex gap-2 z-10 bg-gradient-to-t from-black/25 via-transparent to-transparent">
             <button
               onClick={handleQuickView}
               className="flex-1 bg-white/95 backdrop-blur-sm py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink hover:bg-ink hover:text-accent transition-colors border border-ink/10 rounded-[1px] shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"

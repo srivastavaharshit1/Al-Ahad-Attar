@@ -106,6 +106,8 @@ const getFallbackImage = (giftSet: GiftSet, index: number = 0): string => {
 export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '', index = 0 }) => {
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const [imageError, setImageError] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [heartPulsing, setHeartPulsing] = useState(false);
 
   // Authoritative price calculation
   const hasSale =
@@ -144,6 +146,8 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setHeartPulsing(true);
+    setTimeout(() => setHeartPulsing(false), 600);
     if (inWishlist) {
       removeFromWishlist(wishlistKey);
     } else {
@@ -157,7 +161,7 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
 
   return (
     <article
-      className={`group flex flex-col bg-white rounded-2xl border border-[#E4DCC8]/70 hover:border-[#C8A55E] transition-all duration-300 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_12px_28px_rgba(18,28,42,0.08)] overflow-hidden h-full ${className}`}
+      className={`group flex flex-col bg-white rounded-2xl border border-[#E4DCC8]/70 hover:border-[#C8A55E] transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_12px_28px_rgba(18,28,42,0.08)] overflow-hidden h-full ${className}`}
     >
       {/* Top Image Section (Presentation Box Proportions) */}
       <div className="relative aspect-[4/3.8] bg-[#F7F4EE] overflow-hidden">
@@ -181,7 +185,7 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
           <Heart
             className={`w-4 h-4 transition-colors duration-300 ${
               inWishlist ? 'text-[#C8A55E] fill-[#C8A55E]' : 'text-[#121C2A]/70 hover:text-[#C8A55E]'
-            }`}
+            } ${heartPulsing ? 'animate-heart-pulse' : ''}`}
           />
         </button>
 
@@ -195,9 +199,10 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
             <img
               src={getImageUrl(displayImage)}
               alt={giftSet.name}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] img-blur-up ${imageLoaded ? 'loaded' : ''}`}
               loading="lazy"
               decoding="async"
+              onLoad={() => setImageLoaded(true)}
               onError={() => setImageError(true)}
             />
           ) : (

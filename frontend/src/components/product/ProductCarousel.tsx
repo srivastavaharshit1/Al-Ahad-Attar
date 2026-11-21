@@ -62,11 +62,11 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
           <div>
             <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
-              <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+              <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
               <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] block font-medium">
                 {eyebrow}
               </span>
-              <span className="w-5 sm:w-6 h-px bg-accent/60" aria-hidden="true" />
+              <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide leading-tight">
               {heading}
@@ -125,7 +125,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
           {products.map((product) => (
             <div
               key={product.id}
-              className="snap-start shrink-0 w-[68vw] xs:w-[240px] sm:w-[270px] lg:w-[calc(25%-18px)] min-w-[190px] max-w-[300px]"
+              className="snap-start shrink-0 w-[68vw] xs:w-[240px] sm:w-[270px] lg:w-[calc(25%-18px)] min-w-[190px] max-w-[300px] stagger-card"
               role="listitem"
             >
               <ProductCard product={product as any} defaultType={defaultType} />
