@@ -19,6 +19,8 @@ public class HeroBannerResponse {
     private String badge;
     private String imageUrl;
     private String mobileImageUrl;
+    private String videoUrl;
+    private String mobileVideoUrl;
     private boolean active;
     private int displayOrder;
 }

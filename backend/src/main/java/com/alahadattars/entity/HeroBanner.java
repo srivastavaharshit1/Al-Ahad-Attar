@@ -51,6 +51,12 @@ public class HeroBanner extends BaseEntity {
     @Column(name = "mobile_image_url", length = 500)
     private String mobileImageUrl;
 
+    @Column(name = "video_url", length = 500)
+    private String videoUrl;
+
+    @Column(name = "mobile_video_url", length = 500)
+    private String mobileVideoUrl;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = false;

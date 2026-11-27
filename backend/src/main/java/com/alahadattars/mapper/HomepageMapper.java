@@ -57,6 +57,8 @@ public class HomepageMapper {
                 .badge(h.getBadge())
                 .imageUrl(resolveUrl(h.getImageUrl(), "/api/homepage/heroes/" + h.getId() + "/image", h.getUpdatedAt(), bustCache))
                 .mobileImageUrl(resolveUrl(h.getMobileImageUrl(), "/api/homepage/heroes/" + h.getId() + "/mobile-image", h.getUpdatedAt(), bustCache))
+                .videoUrl(h.getVideoUrl())
+                .mobileVideoUrl(h.getMobileVideoUrl())
                 .active(h.isActive())
                 .displayOrder(h.getDisplayOrder())
                 .build();

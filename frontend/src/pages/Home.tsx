@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Truck, Gift, Headphones, Sparkles, Star, ArrowRight } from 'lucide-react';
 import { homepageService } from '../services/homepageService';
@@ -330,90 +330,206 @@ const HeroSection = ({ heroes }: { heroes: any[], section?: any }) => {
   if (!heroes || heroes.length === 0) return null;
   const heroData = heroes[0];
 
+  const desktopVideo = heroData.videoUrl || '/alahad-hero-desktop.mp4';
+  const mobileVideo = heroData.mobileVideoUrl || '/alahad-hero-mobile.mp4';
+  const desktopPoster = '/alahad-hero-desktop-poster.jpg';
+  const mobilePoster = '/alahad-hero-mobile-poster.jpg';
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Responsive state for small screens (<= 760px)
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 760px)').matches;
+  });
+
+  // Check prefers-reduced-motion & Data Saver
+  const [shouldReduceMotionOrData, setShouldReduceMotionOrData] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as any).connection?.saveData === true;
+    return prefersReduced || saveData;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const mobileMq = window.matchMedia('(max-width: 760px)');
+    const handleMobileChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+    };
+
+    if (mobileMq.addEventListener) {
+      mobileMq.addEventListener('change', handleMobileChange);
+    } else {
+      mobileMq.addListener(handleMobileChange);
+    }
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      const saveData = (navigator as any).connection?.saveData === true;
+      setShouldReduceMotionOrData(e.matches || saveData);
+    };
+
+    if (motionMq.addEventListener) {
+      motionMq.addEventListener('change', handleMotionChange);
+    } else {
+      motionMq.addListener(handleMotionChange);
+    }
+
+    const conn = (navigator as any).connection;
+    const handleConnChange = () => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setShouldReduceMotionOrData(prefersReduced || conn?.saveData === true);
+    };
+    if (conn?.addEventListener) {
+      conn.addEventListener('change', handleConnChange);
+    }
+
+    return () => {
+      if (mobileMq.removeEventListener) {
+        mobileMq.removeEventListener('change', handleMobileChange);
+      } else {
+        mobileMq.removeListener(handleMobileChange);
+      }
+      if (motionMq.removeEventListener) {
+        motionMq.removeEventListener('change', handleMotionChange);
+      } else {
+        motionMq.removeListener(handleMotionChange);
+      }
+      if (conn?.removeEventListener) {
+        conn.removeEventListener('change', handleConnChange);
+      }
+    };
+  }, []);
+
+  // Ensure robust autoplay on iOS Safari and Android Chrome
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || shouldReduceMotionOrData) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch((err) => {
+        // Autoplay thwarted by browser power saver or user gesture policy
+        console.warn('Hero video autoplay thwarted or delayed:', err);
+      });
+    }
+  }, [isMobile, shouldReduceMotionOrData]);
+
+  const currentPoster = isMobile ? mobilePoster : desktopPoster;
+
   return (
-    <section className="relative min-h-[540px] xs:min-h-[580px] sm:min-h-[640px] md:min-h-[700px] lg:h-[90vh] w-full flex items-center justify-center text-center overflow-hidden bg-black">
-      {/* Background Image & Scrim */}
-      <div className="absolute inset-0 z-0">
-        <picture>
-          {heroData.mobileImageUrl && <source media="(max-width: 768px)" srcSet={getImageUrl(heroData.mobileImageUrl)} />}
-          <img 
-            src={getImageUrl(heroData.imageUrl)} 
-            alt={heroData.title}
-            fetchPriority="high"
-            className="w-full h-full object-cover object-[75%_center] md:object-center hero-zoom" 
-          />
-        </picture>
-        {/* Pure neutral black overlays — zero blue/navy tint */}
-        <div className="absolute inset-0 bg-black/40"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30"></div>
+    <section className="relative w-full h-screen h-[100dvh] min-h-[560px] sm:min-h-[640px] md:min-h-[700px] flex flex-col justify-end items-center text-center overflow-hidden bg-black">
+      {/* Background Media */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        {shouldReduceMotionOrData ? (
+          /* Reduced motion / Data saver fallback: Show only poster image */
+          <picture className="w-full h-full">
+            <source media="(max-width: 760px)" srcSet={mobilePoster} />
+            <img 
+              src={desktopPoster} 
+              alt={heroData.title || "Al Ahad Attars"} 
+              fetchPriority="high"
+              className="w-full h-full object-cover" 
+            />
+          </picture>
+        ) : (
+          /* Looping Hero Video with responsive sources and loading poster */
+          <video
+            ref={videoRef}
+            key={isMobile ? 'mobile-hero-video' : 'desktop-hero-video'}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={currentPoster}
+            className="w-full h-full object-cover"
+          >
+            <source src={mobileVideo} media="(max-width: 760px)" type="video/mp4" />
+            <source src={desktopVideo} type="video/mp4" />
+            {/* Direct image fallback inside video tag */}
+            <img src={currentPoster} alt={heroData.title || "Al Ahad Attars"} className="w-full h-full object-cover" />
+          </video>
+        )}
+
+        {/* Top subtle scrim for header contrast */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+
+        {/* Soft dark gradient at bottom so text stays readable while keeping the center clear */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-35% to-transparent pointer-events-none" />
       </div>
 
-      {/* Gold Dust Particles (desktop only, disabled on screens under 768px) */}
-      <div className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden z-1" aria-hidden="true">
-        {HERO_PARTICLES.map((p, i) => (
-          <div
-            key={i}
-            className="gold-dust-particle"
-            style={{
-              left: `${p.left}%`,
-              bottom: `${p.bottom}%`,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              '--duration': `${p.duration}s`,
-              '--delay': `${p.delay}s`,
-              '--particle-opacity': p.opacity,
-              '--drift-x': `${p.driftX}px`,
-            } as React.CSSProperties}
-          />
-        ))}
-      </div>
-      
-      {/* Hero Content */}
-      <div className="relative z-10 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto flex flex-col items-center py-14 sm:py-16 md:py-24">
-        {/* Eyebrow */}
-        <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5 animate-hero-eyebrow">
-          <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-left" aria-hidden="true" />
-          <span className="text-accent text-[10px] sm:text-[11px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] font-medium">
-            {sanitizeText(heroData.badge || 'LUXURY ARABIC FRAGRANCE')}
-          </span>
-          <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-right" aria-hidden="true" />
+      {/* Gold Dust Particles (desktop only, disabled on screens under 768px or reduced motion) */}
+      {!shouldReduceMotionOrData && (
+        <div className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden z-1" aria-hidden="true">
+          {HERO_PARTICLES.map((p, i) => (
+            <div
+              key={i}
+              className="gold-dust-particle"
+              style={{
+                left: `${p.left}%`,
+                bottom: `${p.bottom}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                '--duration': `${p.duration}s`,
+                '--delay': `${p.delay}s`,
+                '--particle-opacity': p.opacity,
+                '--drift-x': `${p.driftX}px`,
+              } as React.CSSProperties}
+            />
+          ))}
         </div>
+      )}
+      
+      {/* Hero Content placed in the lower portion, keeping center clear for bottle & logo */}
+      <div className="relative z-10 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto flex flex-col items-center pb-24 sm:pb-28 md:pb-32">
+        {/* Eyebrow */}
+        {heroData.badge && (
+          <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5 animate-hero-eyebrow">
+            <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-left" aria-hidden="true" />
+            <span className="text-accent text-[10px] sm:text-[11px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] font-medium">
+              {sanitizeText(heroData.badge)}
+            </span>
+            <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-right" aria-hidden="true" />
+          </div>
+        )}
 
         {/* Main Headline revealed line by line from a mask */}
-        <div className="overflow-hidden mb-4 sm:mb-6">
-          <h1 className="font-headline-lg text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[1.12] font-normal tracking-tight [text-shadow:_0_3px_20px_rgba(0,0,0,0.5)] animate-hero-headline block">
+        <div className="overflow-hidden mb-2 sm:mb-3 max-w-3xl">
+          <h1 className="font-headline-lg text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white leading-[1.14] font-normal tracking-tight [text-shadow:_0_3px_20px_rgba(0,0,0,0.6)] animate-hero-headline block">
             {sanitizeText(heroData.title)}
           </h1>
         </div>
 
         {/* Subtitle */}
-        <p className="font-body-md text-sm sm:text-base md:text-lg text-white/90 mb-3 sm:mb-4 max-w-2xl font-light leading-relaxed animate-hero-subtext">
-          {sanitizeText(heroData.subtitle)}
-        </p>
-
-        {/* Description (desktop) */}
-        {heroData.description && (
-          <p className="font-body-md text-xs sm:text-sm text-white/70 mb-6 sm:mb-8 max-w-xl font-light leading-relaxed hidden sm:block animate-hero-subtext">
-            {sanitizeText(heroData.description)}
+        {heroData.subtitle && (
+          <p className="font-body-md text-xs sm:text-sm md:text-base text-white/90 mb-3 sm:mb-4 max-w-2xl font-light leading-relaxed animate-hero-subtext [text-shadow:_0_2px_10px_rgba(0,0,0,0.7)]">
+            {sanitizeText(heroData.subtitle)}
           </p>
         )}
 
-        {/* CTA Button */}
-        <div className="flex items-center justify-center mt-3 sm:mt-4 animate-hero-button">
+        {/* CTA Button: Discover Collection */}
+        <div className="flex items-center justify-center mt-2 sm:mt-3 animate-hero-button">
           <Link 
             to={heroData.buttonUrl || "/collections"} 
-            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-label-md uppercase tracking-[0.2em] font-semibold bg-accent text-[#121c2a] hover:bg-accent-hover hover:shadow-lg active:scale-95 transition-all duration-300 group shadow-md gold-shimmer-btn"
+            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-[11px] sm:text-xs font-label-md uppercase tracking-[0.2em] font-semibold bg-accent text-[#121c2a] hover:bg-accent-hover hover:shadow-lg active:scale-95 transition-all duration-300 group shadow-md gold-shimmer-btn"
           >
-            <span>Explore</span>
+            <span>{sanitizeText(heroData.buttonText || "Discover Collection")}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
-      </div>
 
-      {/* Animated Scroll Indicator Line */}
-      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 pointer-events-none opacity-70 hover:opacity-100 transition-opacity">
-        <div className="w-px h-7 bg-accent/30 relative overflow-hidden">
-          <div className="w-full h-3 bg-accent scroll-line-runner absolute top-0 left-0 rounded-full" />
+        {/* Animated Scroll Indicator Line */}
+        <div className="mt-4 sm:mt-6 flex flex-col items-center gap-1 pointer-events-none opacity-70 hover:opacity-100 transition-opacity">
+          <div className="w-px h-6 sm:h-7 bg-accent/30 relative overflow-hidden">
+            <div className="w-full h-3 bg-accent scroll-line-runner absolute top-0 left-0 rounded-full" />
+          </div>
         </div>
       </div>
     </section>

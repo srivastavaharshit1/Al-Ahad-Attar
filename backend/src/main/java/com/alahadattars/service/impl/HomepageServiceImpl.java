@@ -97,6 +97,8 @@ public class HomepageServiceImpl implements HomepageService {
                 .buttonText(request.getButtonText())
                 .buttonUrl(request.getButtonUrl())
                 .badge(request.getBadge())
+                .videoUrl(request.getVideoUrl())
+                .mobileVideoUrl(request.getMobileVideoUrl())
                 .active(request.isActive())
                 .displayOrder(0)
                 .build();
@@ -113,6 +115,8 @@ public class HomepageServiceImpl implements HomepageService {
         banner.setButtonText(request.getButtonText());
         banner.setButtonUrl(request.getButtonUrl());
         banner.setBadge(request.getBadge());
+        banner.setVideoUrl(request.getVideoUrl());
+        banner.setMobileVideoUrl(request.getMobileVideoUrl());
         banner.setActive(request.isActive());
         return mapHero(heroRepository.save(banner));
     }

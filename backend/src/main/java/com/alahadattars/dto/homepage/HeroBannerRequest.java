@@ -22,5 +22,7 @@ public class HeroBannerRequest {
     private String buttonText;
     private String buttonUrl;
     private String badge;
+    private String videoUrl;
+    private String mobileVideoUrl;
     private boolean active;
 }

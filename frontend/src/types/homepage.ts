@@ -31,6 +31,8 @@ export interface HeroBannerResponse {
   badge: string;
   imageUrl: string;
   mobileImageUrl: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
   active: boolean;
   displayOrder: number;
 }
@@ -42,6 +44,8 @@ export interface HeroBannerRequest {
   buttonText: string;
   buttonUrl: string;
   badge: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
   active: boolean;
 }
 
