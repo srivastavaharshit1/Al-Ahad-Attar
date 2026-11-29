@@ -3,3 +3,6 @@ NIXPACKS_JDK_VERSION = "21"
 
 [phases.build]
 cmds = ["mvn clean package -DskipTests"]
+
+[start]
+cmd = "java -jar target/backend-0.0.1-SNAPSHOT.jar --migrate-only && exec java -Dserver.port=${PORT:-8080} ${JAVA_OPTS:-} -jar target/backend-0.0.1-SNAPSHOT.jar"

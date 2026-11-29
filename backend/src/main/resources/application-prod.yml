@@ -14,7 +14,9 @@ spring:
     hibernate:
       ddl-auto: validate
   flyway:
-    enabled: false
+    # Run pending migrations (e.g. V8__add_hero_video_urls.sql) before Hibernate's ddl-auto: validate
+    # checks entity mappings on boot; set FLYWAY_ENABLED=false if running --migrate-only externally.
+    enabled: ${FLYWAY_ENABLED:true}
 
 logging:
   level:
