@@ -8,6 +8,8 @@ import { Input } from '../../../components/ui/Input';
 import { Loader } from '../../../components/ui/Loader';
 import { ConfirmationDialog } from '../../../components/ui/ConfirmationDialog';
 import { getImageUrl } from '../../../utils/getImageUrl';
+import heroDesktopVideo from '../../../assets/alahad-hero-desktop.mp4';
+import heroMobileVideo from '../../../assets/alahad-hero-mobile.mp4';
 
 export const HeroTab: React.FC = () => {
   const [heroes, setHeroes] = useState<HeroBannerResponse[]>([]);
@@ -61,8 +63,8 @@ export const HeroTab: React.FC = () => {
     setButtonText('');
     setButtonUrl('');
     setBadge('');
-    setVideoUrl('/alahad-hero-desktop.mp4');
-    setMobileVideoUrl('/alahad-hero-mobile.mp4');
+    setVideoUrl('');
+    setMobileVideoUrl('');
     setActive(true);
     setIsModalOpen(true);
   };
@@ -75,8 +77,8 @@ export const HeroTab: React.FC = () => {
     setButtonText(hero.buttonText || '');
     setButtonUrl(hero.buttonUrl || '');
     setBadge(hero.badge || '');
-    setVideoUrl(hero.videoUrl || '/alahad-hero-desktop.mp4');
-    setMobileVideoUrl(hero.mobileVideoUrl || '/alahad-hero-mobile.mp4');
+    setVideoUrl(hero.videoUrl || '');
+    setMobileVideoUrl(hero.mobileVideoUrl || '');
     setActive(hero.active);
     setIsModalOpen(true);
   };
@@ -115,8 +117,8 @@ export const HeroTab: React.FC = () => {
       buttonText: buttonText.trim(),
       buttonUrl: buttonUrl.trim(),
       badge: badge.trim(),
-      videoUrl: videoUrl.trim() || '/alahad-hero-desktop.mp4',
-      mobileVideoUrl: mobileVideoUrl.trim() || '/alahad-hero-mobile.mp4',
+      videoUrl: videoUrl.trim() || undefined,
+      mobileVideoUrl: mobileVideoUrl.trim() || undefined,
       active
     };
 
@@ -204,8 +206,8 @@ export const HeroTab: React.FC = () => {
         buttonText: hero.buttonText,
         buttonUrl: hero.buttonUrl,
         badge: hero.badge,
-        videoUrl: hero.videoUrl || '/alahad-hero-desktop.mp4',
-        mobileVideoUrl: hero.mobileVideoUrl || '/alahad-hero-mobile.mp4',
+        videoUrl: hero.videoUrl || undefined,
+        mobileVideoUrl: hero.mobileVideoUrl || undefined,
         active: !hero.active
       });
       setHeroes(heroes.map(h => h.id === hero.id ? { ...h, active: !h.active } : h));
@@ -275,9 +277,9 @@ export const HeroTab: React.FC = () => {
                 <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-on-surface-variant mt-1">
                   <span>Link: {hero.buttonUrl || 'None'}</span>
                   <span>•</span>
-                  <span>Desktop: {hero.videoUrl || '/alahad-hero-desktop.mp4'}</span>
+                  <span>Desktop: {hero.videoUrl || 'Default (alahad-hero-desktop.mp4)'}</span>
                   <span>•</span>
-                  <span>Mobile: {hero.mobileVideoUrl || '/alahad-hero-mobile.mp4'}</span>
+                  <span>Mobile: {hero.mobileVideoUrl || 'Default (alahad-hero-mobile.mp4)'}</span>
                 </div>
               </div>
 
@@ -372,30 +374,34 @@ export const HeroTab: React.FC = () => {
 
           <div className="pt-4 mt-2 border-t border-outline-variant space-y-4">
             <div>
-              <h4 className="font-label-md text-on-surface">Background Videos</h4>
+              <h4 className="font-label-md text-on-surface">Background Videos (Optional)</h4>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                Looping muted hero video files. Desktop plays on screens &gt; 760px; mobile plays on screens ≤ 760px.
+                Leave empty to use the built-in default looping videos (desktop &gt; 760px, mobile ≤ 760px).
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Input
-                  label="Desktop Video URL"
+                  label="Desktop Video URL (Optional)"
                   value={videoUrl}
                   onChange={(e: any) => setVideoUrl(e.target.value)}
-                  placeholder="/alahad-hero-desktop.mp4"
+                  placeholder={heroDesktopVideo}
                 />
-                <span className="text-[10px] text-on-surface-variant mt-1 block">Default: /alahad-hero-desktop.mp4</span>
+                <span className="text-[10px] text-on-surface-variant mt-1 block">
+                  Default: alahad-hero-desktop.mp4 (leave blank for default)
+                </span>
               </div>
               <div>
                 <Input
-                  label="Mobile Video URL"
+                  label="Mobile Video URL (Optional)"
                   value={mobileVideoUrl}
                   onChange={(e: any) => setMobileVideoUrl(e.target.value)}
-                  placeholder="/alahad-hero-mobile.mp4"
+                  placeholder={heroMobileVideo}
                 />
-                <span className="text-[10px] text-on-surface-variant mt-1 block">Default: /alahad-hero-mobile.mp4</span>
+                <span className="text-[10px] text-on-surface-variant mt-1 block">
+                  Default: alahad-hero-mobile.mp4 (leave blank for default)
+                </span>
               </div>
             </div>
           </div>

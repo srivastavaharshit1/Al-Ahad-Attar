@@ -1,6 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Truck, Gift, Headphones, Sparkles, Star, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Truck, Gift, Headphones, Sparkles, Star, Pause, Play } from 'lucide-react';
+import heroDesktopVideo from '../assets/alahad-hero-desktop.mp4';
+import heroMobileVideo from '../assets/alahad-hero-mobile.mp4';
+import heroDesktopPoster from '../assets/hero-poster-desktop.jpg';
+import heroMobilePoster from '../assets/hero-poster-mobile.jpg';
 import { homepageService } from '../services/homepageService';
 import type { HomepageDataResponse } from '../types/homepage';
 import { ProductCard } from '../components/product/ProductCard';
@@ -87,7 +91,7 @@ export const Home: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col font-light relative">
-      <SEO 
+      <SEO
         title="Al Ahad Attars"
         description="Discover Al Ahad Attars, your premier destination for luxury Arabic perfumery. Shop our exquisite collection of premium attars, rich ouds, and fine fragrances."
         canonicalUrl="/"
@@ -101,13 +105,17 @@ export const Home: React.FC = () => {
         <div className="w-full bg-[#f5f2eb] border-b border-[#121c2a]/10 py-3 px-4 flex justify-center items-center gap-4 z-50">
           <span className="material-symbols-outlined text-[#121c2a] text-lg">info</span>
           <p className="font-body-sm text-[#121c2a]">{error}</p>
-          <button 
-            onClick={() => loadHomepageData(0)} 
+          <button
+            onClick={() => loadHomepageData(0)}
             className="text-[10px] uppercase tracking-wider font-semibold text-[#d4af37] hover:text-[#121c2a] transition-colors ml-2"
           >
             Try Again
           </button>
         </div>
+      )}
+
+      {(!data || isSectionVisible('hero')) && (
+        <HeroSection heroes={data?.heroes || EMPTY_HEROES} />
       )}
 
       {loading && !data ? (
@@ -117,102 +125,100 @@ export const Home: React.FC = () => {
       ) : (
         <>
 
-      {isSectionVisible('hero') && data.heroes?.length > 0 && <HeroSection heroes={data.heroes} section={getSection('hero')} />}
-      
-      {/* ── Curated Product Carousels: ATTARS ── */}
-      {(() => {
-        const attarsSection = data.productSections?.find(sec => sec.section === 'ATTARS' && sec.products && sec.products.length > 0);
-        if (!attarsSection) return null;
-        return (
-          <RevealSection key="attars" className="bg-white">
-            <ProductCarousel
-              eyebrow="THE ESSENCE"
-              heading="Explore Our Attars"
-              description="Pure, alcohol-free traditional attars crafted from the world's finest ingredients."
-              products={attarsSection.products}
-              viewAllUrl="/collections?category=ATTARS"
-              defaultType="attar"
-            />
-          </RevealSection>
-        );
-      })()}
+          {/* ── Curated Product Carousels: ATTARS ── */}
+          {(() => {
+            const attarsSection = data.productSections?.find(sec => sec.section === 'ATTARS' && sec.products && sec.products.length > 0);
+            if (!attarsSection) return null;
+            return (
+              <RevealSection key="attars" className="bg-white">
+                <ProductCarousel
+                  eyebrow="THE ESSENCE"
+                  heading="Explore Our Attars"
+                  description="Pure, alcohol-free traditional attars crafted from the world's finest ingredients."
+                  products={attarsSection.products}
+                  viewAllUrl="/collections?category=ATTARS"
+                  defaultType="attar"
+                />
+              </RevealSection>
+            );
+          })()}
 
-      {isSectionVisible('categories') && data.categories?.length > 0 && (
-        <RevealSection className="bg-[#faf9f8]">
-          <CategoriesSection categories={data.categories} section={getSection('categories')} />
-        </RevealSection>
-      )}
-      {/* ── Curated Product Carousels: PERFUMES ── */}
-      {(() => {
-        const perfumesSection = data.productSections?.find(sec => sec.section === 'PERFUMES_BAKHOOR' && sec.products && sec.products.length > 0);
-        if (!perfumesSection) return null;
-        return (
-          <RevealSection key="perfumes" className="bg-white">
-            <ProductCarousel
-              eyebrow="FINE FRAGRANCES"
-              heading="Perfumes & Car Perfumes"
-              description="Long-lasting modern perfumes and premium car fragrances for every journey."
-              products={perfumesSection.products}
-              viewAllUrl="/collections?category=PERFUMES"
-              defaultType="perfume"
-            />
-          </RevealSection>
-        );
-      })()}
+          {isSectionVisible('categories') && data.categories?.length > 0 && (
+            <RevealSection className="bg-[#faf9f8]">
+              <CategoriesSection categories={data.categories} section={getSection('categories')} />
+            </RevealSection>
+          )}
+          {/* ── Curated Product Carousels: PERFUMES ── */}
+          {(() => {
+            const perfumesSection = data.productSections?.find(sec => sec.section === 'PERFUMES_BAKHOOR' && sec.products && sec.products.length > 0);
+            if (!perfumesSection) return null;
+            return (
+              <RevealSection key="perfumes" className="bg-white">
+                <ProductCarousel
+                  eyebrow="FINE FRAGRANCES"
+                  heading="Perfumes & Car Perfumes"
+                  description="Long-lasting modern perfumes and premium car fragrances for every journey."
+                  products={perfumesSection.products}
+                  viewAllUrl="/collections?category=PERFUMES"
+                  defaultType="perfume"
+                />
+              </RevealSection>
+            );
+          })()}
 
-      {(!getSection('brand_story') || getSection('brand_story')?.visible) && (
-        <RevealSection className="bg-[#fbf9f5] border-t border-b border-[#e4dcc8]/40">
-          <BrandStorySection section={getSection('brand_story')} />
-        </RevealSection>
-      )}
+          {(!getSection('brand_story') || getSection('brand_story')?.visible) && (
+            <RevealSection className="bg-[#fbf9f5] border-t border-b border-[#e4dcc8]/40">
+              <BrandStorySection section={getSection('brand_story')} />
+            </RevealSection>
+          )}
 
-      {/* ── Curated Product Carousels: BAKHOOR ── */}
-      {(() => {
-        const bakhoorSection = data.productSections?.find(sec => sec.section === 'CAR_PERFUMES_INCENSE' && sec.products && sec.products.length > 0);
-        if (!bakhoorSection) return null;
-        return (
-          <RevealSection key="car" className="bg-white border-b border-[#e4dcc8]/40">
-            <ProductCarousel
-              eyebrow="TRADITIONAL AROMAS"
-              heading="Bakhoor & Incense Sticks"
-              description="Elevate your home with our premium bakhoor and pure incense sticks."
-              products={bakhoorSection.products}
-              viewAllUrl="/collections?category=BAKHOOR"
-              defaultType="bakhoor"
-            />
-          </RevealSection>
-        );
-      })()}
+          {/* ── Curated Product Carousels: BAKHOOR ── */}
+          {(() => {
+            const bakhoorSection = data.productSections?.find(sec => sec.section === 'CAR_PERFUMES_INCENSE' && sec.products && sec.products.length > 0);
+            if (!bakhoorSection) return null;
+            return (
+              <RevealSection key="car" className="bg-white border-b border-[#e4dcc8]/40">
+                <ProductCarousel
+                  eyebrow="TRADITIONAL AROMAS"
+                  heading="Bakhoor & Incense Sticks"
+                  description="Elevate your home with our premium bakhoor and pure incense sticks."
+                  products={bakhoorSection.products}
+                  viewAllUrl="/collections?category=BAKHOOR"
+                  defaultType="bakhoor"
+                />
+              </RevealSection>
+            );
+          })()}
 
-      {isSectionVisible('featured_products') && data.featuredProducts?.length > 0 && (
-        <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
-          <FeaturedProductsSection products={data.featuredProducts} section={getSection('featured_products')} />
-        </RevealSection>
-      )}
+          {isSectionVisible('featured_products') && data.featuredProducts?.length > 0 && (
+            <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
+              <FeaturedProductsSection products={data.featuredProducts} section={getSection('featured_products')} />
+            </RevealSection>
+          )}
 
-      {giftSets.length > 0 && (
-        <RevealSection className="bg-[#faf9f8] border-b border-[#e4dcc8]/40">
-          <CuratedGiftSetsSection giftSets={giftSets} />
-        </RevealSection>
-      )}
+          {giftSets.length > 0 && (
+            <RevealSection className="bg-[#faf9f8] border-b border-[#e4dcc8]/40">
+              <CuratedGiftSetsSection giftSets={giftSets} />
+            </RevealSection>
+          )}
 
-      {isSectionVisible('promo_banners') && data.promoBanners?.length > 0 && (
-        <RevealSection className="bg-[#fbf9f5] border-b border-[#e4dcc8]/40">
-          <PromoBannerSection banners={data.promoBanners} />
-        </RevealSection>
-      )}
+          {isSectionVisible('promo_banners') && data.promoBanners?.length > 0 && (
+            <RevealSection className="bg-[#fbf9f5] border-b border-[#e4dcc8]/40">
+              <PromoBannerSection banners={data.promoBanners} />
+            </RevealSection>
+          )}
 
-      {isSectionVisible('why_choose_us') && data.whyChooseUsItems?.length > 0 && (
-        <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
-          <WhyChooseUsSection items={data.whyChooseUsItems} section={getSection('why_choose_us')} />
-        </RevealSection>
-      )}
+          {isSectionVisible('why_choose_us') && data.whyChooseUsItems?.length > 0 && (
+            <RevealSection className="bg-white border-b border-[#e4dcc8]/40">
+              <WhyChooseUsSection items={data.whyChooseUsItems} section={getSection('why_choose_us')} />
+            </RevealSection>
+          )}
 
-      {isSectionVisible('testimonials') && data.testimonials?.length > 0 && (
-        <RevealSection className="bg-[#fbf9f5]">
-          <TestimonialsSection testimonials={data.testimonials} section={getSection('testimonials')} />
-        </RevealSection>
-      )}
+          {isSectionVisible('testimonials') && data.testimonials?.length > 0 && (
+            <RevealSection className="bg-[#fbf9f5]">
+              <TestimonialsSection testimonials={data.testimonials} section={getSection('testimonials')} />
+            </RevealSection>
+          )}
         </>
       )}
     </div>
@@ -222,19 +228,6 @@ export const Home: React.FC = () => {
 // --- Skeletons ---
 const HomeSkeleton = () => (
   <div className="w-full flex flex-col font-light animate-pulse">
-    {/* Hero Skeleton */}
-    <section className="relative h-[90vh] min-h-[700px] w-full flex items-center justify-center text-center overflow-hidden bg-[#f5f2eb]">
-      <div className="relative z-10 px-6 max-w-4xl mx-auto flex flex-col items-center pt-20 w-full">
-        <div className="h-3 w-48 bg-[#121c2a]/10 mb-6"></div>
-        <div className="h-16 md:h-24 w-3/4 bg-[#121c2a]/10 mb-8"></div>
-        <div className="h-6 w-2/3 bg-[#121c2a]/10 mb-12"></div>
-        <div className="flex flex-col sm:flex-row gap-6 items-center">
-          <div className="h-14 w-64 bg-[#121c2a]/10"></div>
-          <div className="h-14 w-64 bg-[#121c2a]/10"></div>
-        </div>
-      </div>
-    </section>
-
     {/* Categories Skeleton */}
     <div className="bg-[#faf9f8]">
       <section className="py-32 px-4 md:px-8 max-w-7xl mx-auto">
@@ -305,240 +298,368 @@ const RevealSection: React.FC<{ children: React.ReactNode; className?: string }>
   );
 };
 
-const HERO_PARTICLES = [
-  { left: 8, bottom: 12, size: 3, duration: 11, delay: 0, opacity: 0.35, driftX: 18 },
-  { left: 16, bottom: 25, size: 2.5, duration: 14, delay: 2.5, opacity: 0.28, driftX: -14 },
-  { left: 24, bottom: 8, size: 3.5, duration: 12, delay: 1.2, opacity: 0.4, driftX: 22 },
-  { left: 32, bottom: 30, size: 2, duration: 15, delay: 4, opacity: 0.22, driftX: -10 },
-  { left: 40, bottom: 15, size: 3, duration: 13, delay: 0.8, opacity: 0.32, driftX: 16 },
-  { left: 48, bottom: 5, size: 2.5, duration: 16, delay: 3.2, opacity: 0.25, driftX: -18 },
-  { left: 56, bottom: 22, size: 3.2, duration: 11.5, delay: 1.8, opacity: 0.38, driftX: 12 },
-  { left: 64, bottom: 10, size: 2, duration: 14.5, delay: 5.1, opacity: 0.2, driftX: -16 },
-  { left: 72, bottom: 28, size: 3.5, duration: 12.5, delay: 2.1, opacity: 0.42, driftX: 20 },
-  { left: 80, bottom: 14, size: 2.5, duration: 13.5, delay: 3.8, opacity: 0.3, driftX: -12 },
-  { left: 88, bottom: 18, size: 3, duration: 15.5, delay: 0.5, opacity: 0.36, driftX: 15 },
-  { left: 94, bottom: 6, size: 2, duration: 12, delay: 4.5, opacity: 0.24, driftX: -8 },
-  { left: 12, bottom: 35, size: 2.5, duration: 16, delay: 6, opacity: 0.25, driftX: 14 },
-  { left: 28, bottom: 40, size: 3, duration: 13, delay: 5.5, opacity: 0.32, driftX: -15 },
-  { left: 68, bottom: 38, size: 2.5, duration: 14, delay: 6.2, opacity: 0.28, driftX: 18 },
-  { left: 84, bottom: 42, size: 2, duration: 15, delay: 7.1, opacity: 0.22, driftX: -10 },
-  { left: 45, bottom: 45, size: 3, duration: 12.8, delay: 4.8, opacity: 0.35, driftX: 12 },
-  { left: 58, bottom: 50, size: 2.5, duration: 14.2, delay: 3.5, opacity: 0.3, driftX: -14 },
-];
+const MOBILE_MEDIA_QUERY = '(max-width: 760px)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const EMPTY_HEROES: any[] = [];
 
-const HeroSection = ({ heroes }: { heroes: any[], section?: any }) => {
-  if (!heroes || heroes.length === 0) return null;
-  const heroData = heroes[0];
-
-  const desktopVideo = heroData.videoUrl || '/alahad-hero-desktop.mp4';
-  const mobileVideo = heroData.mobileVideoUrl || '/alahad-hero-mobile.mp4';
-  const desktopPoster = '/alahad-hero-desktop-poster.jpg';
-  const mobilePoster = '/alahad-hero-mobile-poster.jpg';
-
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Responsive state for small screens (<= 760px)
-  const [isMobile, setIsMobile] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(max-width: 760px)').matches;
-  });
-
-  // Check prefers-reduced-motion & Data Saver
-  const [shouldReduceMotionOrData, setShouldReduceMotionOrData] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const saveData = (navigator as any).connection?.saveData === true;
-    return prefersReduced || saveData;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const mobileMq = window.matchMedia('(max-width: 760px)');
-    const handleMobileChange = (e: MediaQueryListEvent) => {
-      setIsMobile(e.matches);
-    };
-
-    if (mobileMq.addEventListener) {
-      mobileMq.addEventListener('change', handleMobileChange);
-    } else {
-      mobileMq.addListener(handleMobileChange);
-    }
-
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      const saveData = (navigator as any).connection?.saveData === true;
-      setShouldReduceMotionOrData(e.matches || saveData);
-    };
-
-    if (motionMq.addEventListener) {
-      motionMq.addEventListener('change', handleMotionChange);
-    } else {
-      motionMq.addListener(handleMotionChange);
-    }
-
-    const conn = (navigator as any).connection;
-    const handleConnChange = () => {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setShouldReduceMotionOrData(prefersReduced || conn?.saveData === true);
-    };
-    if (conn?.addEventListener) {
-      conn.addEventListener('change', handleConnChange);
-    }
-
-    return () => {
-      if (mobileMq.removeEventListener) {
-        mobileMq.removeEventListener('change', handleMobileChange);
-      } else {
-        mobileMq.removeListener(handleMobileChange);
-      }
-      if (motionMq.removeEventListener) {
-        motionMq.removeEventListener('change', handleMotionChange);
-      } else {
-        motionMq.removeListener(handleMotionChange);
-      }
-      if (conn?.removeEventListener) {
-        conn.removeEventListener('change', handleConnChange);
-      }
-    };
-  }, []);
-
-  // Ensure robust autoplay on iOS Safari and Android Chrome
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || shouldReduceMotionOrData) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.catch((err) => {
-        // Autoplay thwarted by browser power saver or user gesture policy
-        console.warn('Hero video autoplay thwarted or delayed:', err);
-      });
-    }
-  }, [isMobile, shouldReduceMotionOrData]);
-
-  const currentPoster = isMobile ? mobilePoster : desktopPoster;
-
+const isLowBandwidthConnection = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    mozConnection?: { saveData?: boolean; effectiveType?: string };
+    webkitConnection?: { saveData?: boolean; effectiveType?: string };
+  };
+  const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+  if (!conn) return false;
   return (
-    <section className="relative w-full h-screen h-[100dvh] min-h-[560px] sm:min-h-[640px] md:min-h-[700px] flex flex-col justify-end items-center text-center overflow-hidden bg-black">
-      {/* Background Media */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {shouldReduceMotionOrData ? (
-          /* Reduced motion / Data saver fallback: Show only poster image */
-          <picture className="w-full h-full">
-            <source media="(max-width: 760px)" srcSet={mobilePoster} />
-            <img 
-              src={desktopPoster} 
-              alt={heroData.title || "Al Ahad Attars"} 
-              fetchPriority="high"
-              className="w-full h-full object-cover" 
-            />
-          </picture>
-        ) : (
-          /* Looping Hero Video with responsive sources and loading poster */
-          <video
-            ref={videoRef}
-            key={isMobile ? 'mobile-hero-video' : 'desktop-hero-video'}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={currentPoster}
-            className="w-full h-full object-cover"
-          >
-            <source src={mobileVideo} media="(max-width: 760px)" type="video/mp4" />
-            <source src={desktopVideo} type="video/mp4" />
-            {/* Direct image fallback inside video tag */}
-            <img src={currentPoster} alt={heroData.title || "Al Ahad Attars"} className="w-full h-full object-cover" />
-          </video>
-        )}
-
-        {/* Top subtle scrim for header contrast */}
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
-
-        {/* Soft dark gradient at bottom so text stays readable while keeping the center clear */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-35% to-transparent pointer-events-none" />
-      </div>
-
-      {/* Gold Dust Particles (desktop only, disabled on screens under 768px or reduced motion) */}
-      {!shouldReduceMotionOrData && (
-        <div className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden z-1" aria-hidden="true">
-          {HERO_PARTICLES.map((p, i) => (
-            <div
-              key={i}
-              className="gold-dust-particle"
-              style={{
-                left: `${p.left}%`,
-                bottom: `${p.bottom}%`,
-                width: `${p.size}px`,
-                height: `${p.size}px`,
-                '--duration': `${p.duration}s`,
-                '--delay': `${p.delay}s`,
-                '--particle-opacity': p.opacity,
-                '--drift-x': `${p.driftX}px`,
-              } as React.CSSProperties}
-            />
-          ))}
-        </div>
-      )}
-      
-      {/* Hero Content placed in the lower portion, keeping center clear for bottle & logo */}
-      <div className="relative z-10 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto flex flex-col items-center pb-24 sm:pb-28 md:pb-32">
-        {/* Eyebrow */}
-        {heroData.badge && (
-          <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3.5 animate-hero-eyebrow">
-            <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-left" aria-hidden="true" />
-            <span className="text-accent text-[10px] sm:text-[11px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] font-medium">
-              {sanitizeText(heroData.badge)}
-            </span>
-            <span className="w-5 sm:w-8 h-px bg-accent/70 animate-draw-right" aria-hidden="true" />
-          </div>
-        )}
-
-        {/* Main Headline revealed line by line from a mask */}
-        <div className="overflow-hidden mb-2 sm:mb-3 max-w-3xl">
-          <h1 className="font-headline-lg text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white leading-[1.14] font-normal tracking-tight [text-shadow:_0_3px_20px_rgba(0,0,0,0.6)] animate-hero-headline block">
-            {sanitizeText(heroData.title)}
-          </h1>
-        </div>
-
-        {/* Subtitle */}
-        {heroData.subtitle && (
-          <p className="font-body-md text-xs sm:text-sm md:text-base text-white/90 mb-3 sm:mb-4 max-w-2xl font-light leading-relaxed animate-hero-subtext [text-shadow:_0_2px_10px_rgba(0,0,0,0.7)]">
-            {sanitizeText(heroData.subtitle)}
-          </p>
-        )}
-
-        {/* CTA Button: Discover Collection */}
-        <div className="flex items-center justify-center mt-2 sm:mt-3 animate-hero-button">
-          <Link 
-            to={heroData.buttonUrl || "/collections"} 
-            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-[11px] sm:text-xs font-label-md uppercase tracking-[0.2em] font-semibold bg-accent text-[#121c2a] hover:bg-accent-hover hover:shadow-lg active:scale-95 transition-all duration-300 group shadow-md gold-shimmer-btn"
-          >
-            <span>{sanitizeText(heroData.buttonText || "Discover Collection")}</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-
-        {/* Animated Scroll Indicator Line */}
-        <div className="mt-4 sm:mt-6 flex flex-col items-center gap-1 pointer-events-none opacity-70 hover:opacity-100 transition-opacity">
-          <div className="w-px h-6 sm:h-7 bg-accent/30 relative overflow-hidden">
-            <div className="w-full h-3 bg-accent scroll-line-runner absolute top-0 left-0 rounded-full" />
-          </div>
-        </div>
-      </div>
-    </section>
+    conn.saveData === true ||
+    conn.effectiveType === '2g' ||
+    conn.effectiveType === 'slow-2g'
   );
 };
 
+const resolveHeroMediaUrl = (url: string | undefined | null, fallback: string): string => {
+  const trimmed = url?.trim();
+  if (!trimmed) return fallback;
+  if (trimmed === '/alahad-hero-desktop.mp4' || trimmed === '/alahad-hero-mobile.mp4') {
+    return fallback;
+  }
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return getImageUrl(trimmed);
+};
+
+const HeroSection = React.memo(({ heroes }: { heroes: any[] }) => {
+  const heroData = heroes && heroes.length > 0 ? heroes[0] : undefined;
+
+  // Admin data with fallback defaults
+  const eyebrow    = heroData?.badge?.trim()       || 'LUXURY FRAGRANCE';
+  const headline   = heroData?.title?.trim()       || 'The Art of Fine Perfumery';
+  const supporting = heroData?.description?.trim() || heroData?.subtitle?.trim() || 'Handcrafted herbal attars, bakhoor and perfumes, distilled the traditional way. Your fragrance is your signature.';
+  const ctaText    = heroData?.buttonText?.trim()  || 'Discover Collection';
+  const ctaUrl     = heroData?.buttonUrl?.trim()   || '/collections';
+  const desktopVideoSrc = resolveHeroMediaUrl(heroData?.videoUrl,       heroDesktopVideo);
+  const mobileVideoSrc  = resolveHeroMediaUrl(heroData?.mobileVideoUrl, heroMobileVideo);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia(MOBILE_MEDIA_QUERY).matches
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches
+  );
+  const [lowBandwidth, setLowBandwidth] = useState<boolean>(isLowBandwidthConnection);
+  const [videoMountReady, setVideoMountReady] = useState<boolean>(false);
+  const [videoFailed, setVideoFailed] = useState<boolean>(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState<boolean>(false);
+  const [isPaused,        setIsPaused]        = useState<boolean>(false);
+  const [headerH,         setHeaderH]         = useState<number>(() => {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const nav = document.getElementById('main-nav');
+      const bar = nav?.previousElementSibling as HTMLElement | null;
+      if (nav && bar) {
+        const measured = Math.round(nav.getBoundingClientRect().height + bar.getBoundingClientRect().height);
+        if (measured > 0) return measured;
+      }
+      return window.matchMedia(MOBILE_MEDIA_QUERY).matches ? 126 : 123;
+    }
+    return 123;
+  });
+
+  const userPausedRef = useRef<boolean>(false);
+  const inViewRef = useRef<boolean>(true);
+  const prevMobileRef = useRef<boolean>(isMobile);
+
+  // ── Measure real header + announcement bar height (all viewports, including dynamic AnnouncementBar mount) ──
+  useEffect(() => {
+    const nav = document.getElementById('main-nav');
+    if (!nav) return;
+    let lastH = 0;
+    let allowBarless = false;
+
+    const measure = () => {
+      // Skip updates once scrolled so sticky header shrink does not alter hero height mid-scroll
+      if (window.scrollY > 10) return;
+      const bar = nav.previousElementSibling as HTMLElement | null;
+      if (!bar && !allowBarless) return;
+      const next = Math.round(nav.getBoundingClientRect().height + (bar ? bar.getBoundingClientRect().height : 0));
+      if (next > 0 && Math.abs(next - lastH) > 1) {
+        lastH = next;
+        setHeaderH(next);
+      }
+    };
+
+    // Wait briefly for StoreSettingsContext / AnnouncementBar initial mount before settling on nav-only height
+    const settleTimer = window.setTimeout(() => {
+      allowBarless = true;
+      measure();
+    }, 1500);
+
+    measure();
+
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(nav);
+      const bar = nav.previousElementSibling as HTMLElement | null;
+      if (bar) ro.observe(bar);
+    }
+
+    let mo: MutationObserver | undefined;
+    if (nav.parentElement && typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => {
+        if (ro) {
+          ro.disconnect();
+          ro.observe(nav);
+          const bar = nav.previousElementSibling as HTMLElement | null;
+          if (bar) ro.observe(bar);
+        }
+        measure();
+      });
+      mo.observe(nav.parentElement, { childList: true });
+    }
+
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      window.clearTimeout(settleTimer);
+      ro?.disconnect();
+      mo?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  // ── Defer video mount until idle/load so poster is first paint ─────────
+  useEffect(() => {
+    let cancelled = false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined, timerId: number | undefined;
+
+    const mount = () => { if (!cancelled) setVideoMountReady(true); };
+    const schedule = () => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(mount, { timeout: 1200 });
+      } else {
+        timerId = window.setTimeout(mount, 250);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      timerId = window.setTimeout(schedule, 350);
+    } else {
+      window.addEventListener('load', schedule, { once: true });
+    }
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', schedule);
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, []);
+
+  // ── Track breakpoint / reduced-motion / bandwidth ──────────────────────
+  useEffect(() => {
+    const mqM = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const mqR = window.matchMedia(REDUCED_MOTION_QUERY);
+    const nav = navigator as Navigator & {
+      connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
+      mozConnection?: EventTarget; webkitConnection?: EventTarget;
+    };
+    const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+
+    const onM = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    const onR = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+      if (e.matches) { videoRef.current?.pause(); setIsPaused(true); }
+    };
+    const onC = () => setLowBandwidth(isLowBandwidthConnection());
+
+    mqM.addEventListener?.('change', onM);
+    mqR.addEventListener?.('change', onR);
+    conn?.addEventListener?.('change', onC);
+    return () => {
+      mqM.removeEventListener?.('change', onM);
+      mqR.removeEventListener?.('change', onR);
+      conn?.removeEventListener?.('change', onC);
+    };
+  }, []);
+
+  const shouldShowPosterOnly = prefersReducedMotion || lowBandwidth || videoFailed;
+
+  const attemptPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v || shouldShowPosterOnly || userPausedRef.current || document.hidden || !inViewRef.current) return;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.play()
+      .then(() => { setAutoplayBlocked(p => p ? false : p); setIsPaused(p => p ? false : p); })
+      .catch((err: unknown) => {
+        if ((err as { name?: string })?.name === 'NotAllowedError') { setAutoplayBlocked(true); setIsPaused(true); }
+      });
+  }, [shouldShowPosterOnly]);
+
+  // ── Reload sources when breakpoint flips ──────────────────────────────
+  useEffect(() => {
+    if (prevMobileRef.current !== isMobile) {
+      prevMobileRef.current = isMobile;
+      const v = videoRef.current;
+      if (v && !shouldShowPosterOnly) { v.style.opacity = '0'; v.load(); attemptPlay(); }
+    }
+  }, [isMobile, shouldShowPosterOnly, attemptPlay]);
+
+  useEffect(() => {
+    if (!shouldShowPosterOnly && videoMountReady) attemptPlay();
+  }, [shouldShowPosterOnly, videoMountReady, desktopVideoSrc, mobileVideoSrc, attemptPlay]);
+
+  // ── Pause when out-of-view ─────────────────────────────────────────────
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || shouldShowPosterOnly || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => {
+      inViewRef.current = e.isIntersecting;
+      if (!e.isIntersecting) videoRef.current?.pause();
+      else if (!userPausedRef.current && !document.hidden && !autoplayBlocked) attemptPlay();
+    }, { threshold: 0.1 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [shouldShowPosterOnly, autoplayBlocked, attemptPlay]);
+
+  // ── Pause when tab hidden ──────────────────────────────────────────────
+  useEffect(() => {
+    if (shouldShowPosterOnly) return;
+    const onVis = () => {
+      if (document.hidden) videoRef.current?.pause();
+      else if (inViewRef.current && !userPausedRef.current && !autoplayBlocked) attemptPlay();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [shouldShowPosterOnly, autoplayBlocked, attemptPlay]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) { userPausedRef.current = !isPaused; setIsPaused(!isPaused); setVideoMountReady(true); return; }
+    if (v.paused) {
+      userPausedRef.current = false; setAutoplayBlocked(false);
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.play().then(() => { if (videoRef.current) videoRef.current.style.opacity = '1'; setIsPaused(false); })
+        .catch(() => { setAutoplayBlocked(true); setIsPaused(true); });
+    } else {
+      userPausedRef.current = true; v.pause(); setIsPaused(true);
+    }
+  };
+
+  const onLastSrcError = (e: React.SyntheticEvent<HTMLSourceElement>) => {
+    const v = e.currentTarget.parentElement as HTMLVideoElement | null;
+    queueMicrotask(() => {
+      if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) setVideoFailed(true);
+    });
+  };
+
+  const currentPoster = isMobile ? heroMobilePoster : heroDesktopPoster;
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Al Ahad Attars — Luxury Fragrance"
+      className="hv2-shell"
+      style={{ '--header-total-height': `${headerH}px` } as React.CSSProperties}
+    >
+      {/* ── Poster: first paint, eager, high priority ── */}
+      <picture className="absolute inset-0 z-0 w-full h-full pointer-events-none" aria-hidden="true">
+        <source media="(max-width: 760px)" srcSet={heroMobilePoster} />
+        <img
+          src={heroDesktopPoster}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          className="w-full h-full hv2-poster"
+        />
+      </picture>
+
+      {/* ── Video ── */}
+      {!shouldShowPosterOnly && videoMountReady && (
+        <video
+          ref={videoRef}
+          key={`${isMobile ? 'm' : 'd'}-${mobileVideoSrc}-${desktopVideoSrc}`}
+          autoPlay muted loop playsInline
+          preload="metadata"
+          disablePictureInPicture
+          disableRemotePlayback
+          aria-hidden="true"
+          poster={currentPoster}
+          onPlaying={e => { e.currentTarget.style.opacity = '1'; }}
+          onLoadedData={e => { if (!e.currentTarget.paused) e.currentTarget.style.opacity = '1'; }}
+          onError={e => { if (e.target === e.currentTarget) setVideoFailed(true); }}
+          style={{ opacity: 0, ...(autoplayBlocked ? { visibility: 'hidden' } : {}) }}
+          className="absolute inset-0 z-[1] w-full h-full hv2-video transition-opacity duration-300 pointer-events-none"
+        >
+          <source src={mobileVideoSrc} media="(max-width: 760px)" type="video/mp4" />
+          <source src={desktopVideoSrc} type="video/mp4" onError={onLastSrcError} />
+        </video>
+      )}
+
+      {/* ── Gradient overlay ── */}
+      <div className="absolute inset-0 z-[2] hv2-gradient pointer-events-none" aria-hidden="true" />
+
+      {/* ── Text block ── */}
+      <div className="hv2-text" aria-label="Hero content">
+        <div className="hv2-eyebrow">
+          <span className="hv2-eyebrow-line" aria-hidden="true" />
+          {sanitizeText(eyebrow)}
+        </div>
+        <h1 className="hv2-headline">{sanitizeText(headline)}</h1>
+        <p className="hv2-supporting">{sanitizeText(supporting)}</p>
+        <div className="hv2-actions">
+          <Link to={ctaUrl} className="hv2-btn-primary">
+            {sanitizeText(ctaText)}
+          </Link>
+          <Link to="/about" className="hv2-btn-secondary">
+            Our Heritage →
+          </Link>
+        </div>
+      </div>
+
+      {/* ── Pause / Play button ── */}
+      {!shouldShowPosterOnly && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={isPaused ? 'Play background video' : 'Pause background video'}
+          aria-pressed={isPaused}
+          className="hv2-pause-btn cursor-pointer"
+        >
+          <span className="hv2-pause-circle" aria-hidden="true">
+            {isPaused
+              ? <Play className="hv2-pause-icon ml-px fill-current" aria-hidden="true" />
+              : <Pause className="hv2-pause-icon fill-current" aria-hidden="true" />}
+          </span>
+        </button>
+      )}
+    </section>
+  );
+}, (prev, next) => {
+  const a = prev.heroes?.[0], b = next.heroes?.[0];
+  return (
+    resolveHeroMediaUrl(a?.videoUrl,       heroDesktopVideo) === resolveHeroMediaUrl(b?.videoUrl,       heroDesktopVideo) &&
+    resolveHeroMediaUrl(a?.mobileVideoUrl, heroMobileVideo)  === resolveHeroMediaUrl(b?.mobileVideoUrl, heroMobileVideo)  &&
+    (a?.buttonUrl?.trim()   || '/collections') === (b?.buttonUrl?.trim()   || '/collections') &&
+    (a?.badge?.trim()       || '')             === (b?.badge?.trim()       || '')             &&
+    (a?.title?.trim()       || '')             === (b?.title?.trim()       || '')             &&
+    (a?.subtitle?.trim()    || '')             === (b?.subtitle?.trim()    || '')             &&
+    (a?.description?.trim() || '')             === (b?.description?.trim() || '')             &&
+    (a?.buttonText?.trim()  || '')             === (b?.buttonText?.trim()  || '')
+  );
+});
+
 const CategoriesSection = ({ categories, section }: { categories: any[], section?: any }) => {
   if (!categories || categories.length === 0) return null;
-  
+
   const displayCategories = categories.slice(0, section?.maxItems || 3);
 
   return (
@@ -560,21 +681,21 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
           </p>
         )}
       </div>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
         {displayCategories.map((cat) => (
           <div key={cat.id} className="stagger-card">
-            <Link 
-              to={cat.homepageButtonUrl || `/category/${cat.type.toLowerCase()}`} 
+            <Link
+              to={cat.homepageButtonUrl || `/category/${cat.type.toLowerCase()}`}
               className="group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[#e4dcc8]/60 hover:border-accent/40 flex flex-col justify-end transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-sm hover:shadow-[0_16px_40px_rgba(18,28,42,0.12)] block"
             >
               <div className="absolute inset-0 bg-black overflow-hidden">
                 <picture>
                   {cat.mobileImageUrl && <source media="(max-width: 768px)" srcSet={getImageUrl(cat.mobileImageUrl)} />}
                   {cat.desktopImageUrl ? (
-                    <img 
-                      src={getImageUrl(cat.desktopImageUrl)} 
-                      alt={cat.homepageTitle || cat.name} 
+                    <img
+                      src={getImageUrl(cat.desktopImageUrl)}
+                      alt={cat.homepageTitle || cat.name}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                       onError={(e) => {
@@ -589,7 +710,7 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
                 </picture>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-600"></div>
               </div>
-              
+
               <div className="relative z-10 p-6 md:p-8 text-center flex flex-col items-center">
                 <span className="text-[9px] text-accent uppercase tracking-[0.25em] font-medium mb-2">
                   COLLECTION
@@ -622,8 +743,8 @@ const BrandStorySection = ({ section }: { section?: any }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
         {/* Left: Framed Brand Image */}
         <div className="lg:col-span-6 relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[3/4] overflow-hidden rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.08)] border border-[#e4dcc8] group bg-[#f5f1e8]">
-          <div 
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" 
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
             style={{ backgroundImage: `url('${section?.imageUrl ? getImageUrl(section.imageUrl) : 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1887&auto=format&fit=crop'}')` }}
           ></div>
           <div className="absolute inset-0 border border-accent/20 m-2.5 sm:m-3 pointer-events-none rounded-[1px]"></div>
@@ -645,8 +766,8 @@ const BrandStorySection = ({ section }: { section?: any }) => {
             <p className="font-body-md text-on-surface-variant font-light leading-relaxed mb-6 sm:mb-8 whitespace-pre-line text-xs sm:text-sm md:text-base">
               {sanitizeText(section?.description || 'Born from a passion for the rarest ingredients and the most exquisite olfactory experiences, Al Ahad Attars represents the pinnacle of luxury Arabic perfumery.\n\nEvery drop is a testament to generations of masterful craftsmanship, blending rich oud, pure musk, and delicate floral essences into timeless signatures that linger long after you leave the room.')}
             </p>
-            <Link 
-              to="/about" 
+            <Link
+              to="/about"
               className="inline-flex items-center gap-2.5 sm:gap-3 text-[10.5px] sm:text-[11px] text-ink font-label-md uppercase tracking-[0.2em] border-b border-accent pb-1 hover:text-accent group transition-colors"
             >
               <span>LEARN MORE ABOUT US</span>
@@ -661,7 +782,7 @@ const BrandStorySection = ({ section }: { section?: any }) => {
 
 const FeaturedProductsSection = ({ products, section }: { products: any[], section?: any }) => {
   if (!products || products.length === 0) return null;
-  
+
   const displayProducts = products.slice(0, section?.maxItems || 8);
 
   return (
@@ -684,15 +805,15 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
             </p>
           )}
         </div>
-        <Link 
-          to="/collections" 
+        <Link
+          to="/collections"
           className="inline-flex items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] text-ink border-b border-accent pb-0.5 hover:text-accent transition-colors group self-start sm:self-auto whitespace-nowrap"
         >
           <span>View Full Catalog</span>
           <span className="transform group-hover:translate-x-1 transition-transform duration-300 text-accent">→</span>
         </Link>
       </div>
-      
+
       {/* 2-Column Mobile Grid / 4-Column Desktop Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8">
         {displayProducts.map(product => (
@@ -701,10 +822,10 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
           </div>
         ))}
       </div>
-      
+
       <div className="mt-10 sm:mt-14 flex justify-center">
-        <Link 
-          to="/collections" 
+        <Link
+          to="/collections"
           className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink transition-all duration-300 shadow-xs rounded-[2px]"
         >
           VIEW ALL PRODUCTS
@@ -735,8 +856,8 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
             Exquisite fragrance selections presented in handcrafted luxury packaging, designed for unforgettable gifting.
           </p>
         </div>
-        <Link 
-          to="/gift-sets" 
+        <Link
+          to="/gift-sets"
           className="inline-flex items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] text-ink border-b border-accent pb-0.5 hover:text-accent transition-colors group self-start sm:self-auto whitespace-nowrap"
         >
           <span>Explore All Sets</span>
@@ -754,8 +875,8 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
       </div>
 
       <div className="mt-10 sm:mt-14 flex justify-center">
-        <Link 
-          to="/gift-sets" 
+        <Link
+          to="/gift-sets"
           className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink transition-all duration-300 shadow-xs rounded-[2px]"
         >
           VIEW ALL GIFT SETS
@@ -773,15 +894,15 @@ const PromoBannerSection = ({ banners }: { banners: any[] }) => {
     <section className="py-10 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
       <div className="relative h-[420px] xs:h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden flex items-center justify-center text-center rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.1)]">
         <div className="absolute inset-0 z-0">
-          <div 
-            className="w-full h-full bg-cover bg-center transition-transform duration-[15000ms] scale-105 hover:scale-110" 
-            style={{backgroundImage: `url('${getImageUrl(banner.imageUrl)}')`}}
+          <div
+            className="w-full h-full bg-cover bg-center transition-transform duration-[15000ms] scale-105 hover:scale-110"
+            style={{ backgroundImage: `url('${getImageUrl(banner.imageUrl)}')` }}
           ></div>
           <div className="absolute inset-0 bg-black/35"></div>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(25,15,5,0.45)_0%,_rgba(25,15,5,0.15)_45%,_transparent_75%)]"></div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25"></div>
         </div>
-        
+
         <div className="relative z-10 px-4 sm:px-6 w-full max-w-[850px] flex flex-col items-center">
           <div className="flex flex-col items-center mb-6 sm:mb-8 text-center" style={{ textShadow: '0 2px 18px rgba(0,0,0,0.6)' }}>
             <span className="text-accent text-[10px] sm:text-xs font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] mb-3 sm:mb-4 font-medium">
@@ -795,8 +916,8 @@ const PromoBannerSection = ({ banners }: { banners: any[] }) => {
             </p>
           </div>
           {banner.buttonUrl && (
-            <Link 
-              to={banner.buttonUrl} 
+            <Link
+              to={banner.buttonUrl}
               className="bg-[#cda64b] text-[#0a1118] px-8 sm:px-10 py-3 sm:py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#b8913d] hover:scale-[1.02] shadow-[0_4px_20px_rgba(205,166,75,0.3)] transition-all duration-300 rounded-[2px] gold-shimmer-btn"
             >
               {sanitizeText(banner.buttonText || 'EXPLORE PRODUCTS')}
@@ -881,24 +1002,23 @@ const TestimonialsSection = ({ testimonials, section }: { testimonials: any[], s
           </p>
         )}
       </div>
-      
+
       {/* Luxury Scroll Snap Carousel */}
       <div
         className="flex overflow-x-auto snap-x snap-mandatory gap-4 sm:gap-6 md:gap-8 pb-8 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {testimonials.map(test => (
-          <div 
-            key={test.id} 
+          <div
+            key={test.id}
             className="snap-start shrink-0 w-[80vw] xs:w-[320px] sm:w-[360px] md:w-[390px] bg-white p-6 sm:p-8 rounded-[2px] border border-[#e4dcc8] flex flex-col items-center text-center shadow-[0_6px_24px_rgba(18,28,42,0.03)] hover:shadow-[0_12px_36px_rgba(18,28,42,0.07)] transition-all duration-300"
           >
             <div className="flex gap-1 text-accent mb-4 sm:mb-5">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`w-3.5 h-3.5 ${
-                    i < test.rating ? 'text-accent fill-accent' : 'text-[#e4dcc8]'
-                  }`}
+                  className={`w-3.5 h-3.5 ${i < test.rating ? 'text-accent fill-accent' : 'text-[#e4dcc8]'
+                    }`}
                 />
               ))}
             </div>
@@ -934,8 +1054,9 @@ const TestimonialsSection = ({ testimonials, section }: { testimonials: any[], s
           </div>
         ))}
       </div>
-      
-      <style dangerouslySetInnerHTML={{__html: `
+
+      <style dangerouslySetInnerHTML={{
+        __html: `
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}} />
