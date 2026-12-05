@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { GoogleLogin } from '@react-oauth/google';
+import { resolvePostAuthRedirect } from '../utils/authRedirect';
 
 // ─── Stitch Design Token Helpers ────────────────────────────────────────────
 const C = {
@@ -37,7 +38,11 @@ export const Login: React.FC = () => {
   const location = useLocation();
   const { login, googleLogin } = useAuth();
 
-  const from = location.state?.from?.pathname || '/account/dashboard';
+  const redirectAfterAuth = (authenticatedUser: Awaited<ReturnType<typeof login>>) => {
+    navigate(resolvePostAuthRedirect(authenticatedUser, location.state?.from), {
+      replace: true,
+    });
+  };
 
   // ─── Validation Helpers ───
   const validateEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -80,8 +85,8 @@ export const Login: React.FC = () => {
     setError('');
     setIsSubmitting(true);
     try {
-      await googleLogin(credential);
-      navigate(from, { replace: true });
+      const authenticatedUser = await googleLogin(credential);
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       if (err.response?.data?.message === 'REQUIRES_PHONE') {
         setGoogleToken(credential);
@@ -104,9 +109,9 @@ export const Login: React.FC = () => {
     setError('');
     setIsSubmitting(true);
     try {
-      await googleLogin(googleToken, phone);
+      const authenticatedUser = await googleLogin(googleToken, phone);
       setShowPhoneModal(false);
-      navigate(from, { replace: true });
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to complete registration.');
     } finally {
@@ -125,8 +130,8 @@ export const Login: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      await login({ email, password });
-      navigate(from, { replace: true });
+      const authenticatedUser = await login({ email, password });
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to login. Please check your credentials.');
     } finally {

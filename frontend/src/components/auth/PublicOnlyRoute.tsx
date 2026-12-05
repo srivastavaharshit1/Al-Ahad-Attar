@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { resolvePostAuthRedirect } from '../../utils/authRedirect';
 
 interface PublicOnlyRouteProps {
   children: React.ReactNode;
@@ -19,21 +20,8 @@ export const PublicOnlyRoute: React.FC<PublicOnlyRouteProps> = ({ children }) =>
   }
 
   if (isAuthenticated) {
-    let from = location.state?.from?.pathname;
-    
-    // Prevent open redirect by ensuring the path is relative and not a double-slash URL
-    if (from && (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//'))) {
-      from = null;
-    }
-
-    if (from) {
-      return <Navigate to={from} replace />;
-    }
-
-    if (user?.role === 'ADMIN') {
-      return <Navigate to="/admin" replace />;
-    }
-    return <Navigate to="/account/dashboard" replace />;
+    const destination = resolvePostAuthRedirect(user, location.state?.from);
+    return <Navigate to={destination} replace />;
   }
 
   return <>{children}</>;

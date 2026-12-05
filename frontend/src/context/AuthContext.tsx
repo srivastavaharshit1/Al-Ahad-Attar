@@ -8,9 +8,9 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: LoginCredentials) => Promise<void>;
-  register: (userData: RegisterData) => Promise<void>;
-  googleLogin: (idToken: string, phone?: string) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<User | null>;
+  register: (userData: RegisterData) => Promise<User | null>;
+  googleLogin: (idToken: string, phone?: string) => Promise<User | null>;
   logout: () => void;
 }
 
@@ -55,23 +55,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    const response = await authService.login(credentials);
-    if (response.data) {
-      setUser(response.data.user);
-      storage.set('user', response.data.user);
-      storage.set('token', response.data.token);
-    }
-  }, []);
+  const persistAuthSession = useCallback(
+    (data?: { user: User; token: string } | null): User | null => {
+      if (!data) {
+        return null;
+      }
+      setUser(data.user);
+      storage.set('user', data.user);
+      storage.set('token', data.token);
+      return data.user;
+    },
+    []
+  );
 
-  const register = useCallback(async (userData: RegisterData) => {
-    const response = await authService.register(userData);
-    if (response.data) {
-      setUser(response.data.user);
-      storage.set('user', response.data.user);
-      storage.set('token', response.data.token);
-    }
-  }, []);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      const response = await authService.login(credentials);
+      return persistAuthSession(response.data);
+    },
+    [persistAuthSession]
+  );
+
+  const register = useCallback(
+    async (userData: RegisterData) => {
+      const response = await authService.register(userData);
+      return persistAuthSession(response.data);
+    },
+    [persistAuthSession]
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -85,14 +96,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  const googleLogin = useCallback(async (idToken: string, phone?: string) => {
-    const response = await authService.googleLogin(idToken, phone);
-    if (response.data) {
-      setUser(response.data.user);
-      storage.set('user', response.data.user);
-      storage.set('token', response.data.token);
-    }
-  }, []);
+  const googleLogin = useCallback(
+    async (idToken: string, phone?: string) => {
+      const response = await authService.googleLogin(idToken, phone);
+      return persistAuthSession(response.data);
+    },
+    [persistAuthSession]
+  );
 
   const isAuthenticated = useMemo(() => !!user, [user]);
 

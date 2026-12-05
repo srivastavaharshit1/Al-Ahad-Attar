@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { GoogleLogin } from '@react-oauth/google';
+import { resolvePostAuthRedirect } from '../utils/authRedirect';
 
 // ─── Stitch Design Token Helpers ────────────────────────────────────────────
 const C = {
@@ -40,7 +41,12 @@ export const Register: React.FC = () => {
   const { register, googleLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/account/dashboard';
+
+  const redirectAfterAuth = (authenticatedUser: Awaited<ReturnType<typeof register>>) => {
+    navigate(resolvePostAuthRedirect(authenticatedUser, location.state?.from), {
+      replace: true,
+    });
+  };
 
   // ─── Validation Helpers ───
   const validateEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -101,8 +107,8 @@ export const Register: React.FC = () => {
     setError('');
     setIsSubmitting(true);
     try {
-      await googleLogin(credential);
-      navigate(from, { replace: true });
+      const authenticatedUser = await googleLogin(credential);
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       if (err.response?.data?.message === 'REQUIRES_PHONE') {
         setGoogleToken(credential);
@@ -125,9 +131,9 @@ export const Register: React.FC = () => {
     setError('');
     setIsSubmitting(true);
     try {
-      await googleLogin(googleToken, formData.phone);
+      const authenticatedUser = await googleLogin(googleToken, formData.phone);
       setShowPhoneModal(false);
-      navigate(from, { replace: true });
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to complete registration.');
     } finally {
@@ -164,7 +170,7 @@ export const Register: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      await register({
+      const authenticatedUser = await register({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -172,7 +178,7 @@ export const Register: React.FC = () => {
         confirmPassword: formData.confirmPassword,
         phone: formData.phone
       });
-      navigate(from, { replace: true });
+      redirectAfterAuth(authenticatedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to register. Please try again.');
     } finally {
