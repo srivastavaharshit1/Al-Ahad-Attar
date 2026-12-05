@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { path: '/admin/billing/invoices', label: 'Invoices', icon: 'description' },
   { path: '/admin/billing/reports', label: 'Billing Reports', icon: 'query_stats' },
   { path: '/admin/products', label: 'Products', icon: 'inventory_2', end: true },
-  { path: '/admin/products/pricing', label: 'Bulk Pricing', icon: 'price_change' },
   { path: '/admin/gift-sets', label: 'Gift Sets', icon: 'redeem' },
   { path: '/admin/categories', label: 'Categories', icon: 'category' },
   { path: '/admin/orders', label: 'Orders', icon: 'shopping_cart' },

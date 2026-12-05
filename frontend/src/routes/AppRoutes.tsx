@@ -65,7 +65,6 @@ const AdminAnalytics = React.lazy(() => import('../pages/admin/Analytics').then(
 const AdminContactMessages = React.lazy(() => import('../pages/admin/ContactMessages').then(m => ({ default: m.ContactMessages })));
 const AdminBottles = React.lazy(() => import('../pages/admin/Bottles').then(m => ({ default: m.Bottles })));
 const AdminReviews = React.lazy(() => import('../pages/admin/Reviews').then(m => ({ default: m.Reviews })));
-const AdminBulkPricing = React.lazy(() => import('../pages/admin/BulkPricing').then(m => ({ default: m.BulkPricing })));
 const AdminAboutUs = React.lazy(() => import('../pages/admin/AdminAboutUs').then(m => ({ default: m.AdminAboutUs })));
 const ShopCounterPOS = React.lazy(() => import('../pages/billing/ShopCounterPage').then(m => ({ default: m.ShopCounterPage })));
 const BillingPOS = React.lazy(() => import('../pages/billing/POSPage').then(m => ({ default: m.POSPage })));
@@ -128,7 +127,6 @@ export const AppRoutes: React.FC = () => {
         <Route path="/admin" element={<ProtectedRoute requireAdmin={true}><AdminLayout /></ProtectedRoute>}>
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
-          <Route path="products/pricing" element={<AdminBulkPricing />} />
           <Route path="products/new" element={<AdminAddProduct />} />
           <Route path="products/:id/edit" element={<AdminEditProduct />} />
           <Route path="gift-sets" element={<AdminGiftSets />} />
