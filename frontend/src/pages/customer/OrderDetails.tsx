@@ -330,8 +330,8 @@ export const OrderDetails: React.FC = () => {
                       </div>
                     )}
                   </div>
-                  <span className="font-headline-sm text-primary">
-                    {order.giftServicePrice ? `+${(order.giftServicePrice as any).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}` : ''}
+                  <span className="price-text text-base text-primary">
+                    {order.giftServicePrice ? `+${formatPrice(order.giftServicePrice)}` : ''}
                   </span>
                 </div>
               </div>
@@ -380,7 +380,7 @@ export const OrderDetails: React.FC = () => {
                           <p className="text-sm text-on-surface-variant">Qty: {item.quantity}</p>
                         </div>
                       <div className="text-right">
-                        <p className="font-headline-sm">{formatPrice(item.unitPrice || 0)}</p>
+                        <p className="price-text text-lg">{formatPrice(item.unitPrice || 0)}</p>
                         {item.discountAmount && item.discountAmount > 0 ? (
                           <p className="text-xs text-on-surface-variant line-through mt-1">
                             {formatPrice(item.originalPrice)}
@@ -469,29 +469,29 @@ export const OrderDetails: React.FC = () => {
                 <tbody>
                   <tr>
                     <td className="text-on-surface-variant">Subtotal</td>
-                    <td className="text-right text-on-surface-variant">{formatPrice(order.items.reduce((acc, item) => acc + ((item.originalPrice || 0) * item.quantity), 0))}</td>
+                    <td className="text-right price-text text-on-surface-variant">{formatPrice(order.items.reduce((acc, item) => acc + ((item.originalPrice || 0) * item.quantity), 0))}</td>
                   </tr>
                   {order.offerDiscountAmount > 0 && (
                     <tr>
                       <td className="text-on-surface-variant">Item Discounts</td>
-                      <td className="text-right" style={{ color: 'var(--success)' }}>-{formatPrice(order.offerDiscountAmount)}</td>
+                      <td className="text-right price-text" style={{ color: 'var(--success)' }}>-{formatPrice(order.offerDiscountAmount)}</td>
                     </tr>
                   )}
                   {order.couponDiscountAmount > 0 && (
                     <tr>
                       <td className="text-on-surface-variant">Cart Discount</td>
-                      <td className="text-right text-primary">-{formatPrice(order.couponDiscountAmount)}</td>
+                      <td className="text-right price-text text-primary">-{formatPrice(order.couponDiscountAmount)}</td>
                     </tr>
                   )}
                   <tr>
                     <td className="text-on-surface-variant">Shipping</td>
-                    <td className="text-right text-on-surface-variant">
-                      {order.shippingCost === 0 ? <span style={{ color: 'var(--success)' }}>Free</span> : formatPrice(order.shippingCost)}
+                    <td className="text-right price-text text-on-surface-variant">
+                      {order.shippingCost === 0 ? <span className="font-sans font-semibold" style={{ color: 'var(--success)' }}>Free</span> : formatPrice(order.shippingCost)}
                     </td>
                   </tr>
                   <tr>
                     <td className="font-headline-sm text-on-surface">Total</td>
-                    <td className="text-right font-headline-sm text-on-surface">{formatPrice(order.totalAmount)}</td>
+                    <td className="text-right price-text text-base text-on-surface">{formatPrice(order.totalAmount)}</td>
                   </tr>
                 </tbody>
               </table>

@@ -1,23 +1,87 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
-import { formatPrice } from '../../utils/formatPrice';
 import { type WishlistItem } from '../../services/wishlistService';
 import { apiClient } from '../../api/axios';
-import { getImageUrl } from '../../utils/getImageUrl';
 import { Loader } from '../../components/ui/Loader';
 import { useInView } from '../../hooks/useInView';
 import { resolveProductImage } from '../../utils/productUtils';
-import { BottleSelectionModal } from '../../components/product/BottleSelectionModal';
-import type { Bottle } from '../../services/bottleService';
+import { ProductCard } from '../../components/product/ProductCard';
+import type { Product } from '../../types/product';
+
+const getCategoryDisplayName = (productType?: string): string => {
+  switch ((productType || '').toUpperCase()) {
+    case 'ATTAR':
+    case 'ATTARS':
+      return 'Attars';
+    case 'PERFUME':
+    case 'PERFUMES':
+      return 'Perfumes';
+    case 'BAKHOOR':
+    case 'INCENSE':
+      return 'Bakhoor';
+    default:
+      return productType || 'Al Ahad';
+  }
+};
+
+const getWishlistDefaultType = (productType?: string): string | undefined => {
+  const upper = (productType || '').toUpperCase();
+  if (upper === 'ATTAR' || upper === 'ATTARS') return 'attar';
+  if (upper === 'PERFUME' || upper === 'PERFUMES') return 'perfume';
+  return undefined;
+};
+
+const toWishlistProduct = (item: WishlistItem): Product => {
+  const { variant } = item;
+  const thumbnail = resolveProductImage(variant.productImages, variant.productType) || variant.imageUrl || '';
+
+  return {
+    id: variant.productId || variant.id,
+    name: variant.productName || 'Al Ahad Fragrance',
+    slug: String(variant.productId || variant.id),
+    description: '',
+    brand: 'Al Ahad',
+    fragranceFamily: '',
+    topNotes: '',
+    middleNotes: '',
+    baseNotes: '',
+    longevity: '',
+    projection: '',
+    gender: 'UNISEX',
+    featured: false,
+    featuredInCollection: false,
+    active: variant.active ?? true,
+    category: {
+      id: 0,
+      name: getCategoryDisplayName(variant.productType),
+      description: '',
+      image: thumbnail,
+      type: variant.productType || '',
+      active: true,
+      createdAt: item.createdAt,
+      updatedAt: item.createdAt,
+    },
+    categoryName: getCategoryDisplayName(variant.productType),
+    minimumPrice: variant.price,
+    averageRating: 0,
+    reviewCount: 0,
+    variants: [
+      {
+        ...variant,
+        imageUrl: variant.imageUrl || thumbnail,
+        active: variant.active ?? true,
+      },
+    ],
+    images: variant.productImages || [],
+    createdAt: item.createdAt,
+    updatedAt: item.createdAt,
+  };
+};
 
 export const Wishlist: React.FC = () => {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedWishlistItem, setSelectedWishlistItem] = useState<WishlistItem | null>(null);
-  const [showBottleModal, setShowBottleModal] = useState(false);
-  const { addItem } = useCart();
   const { productIds, removeFromWishlist } = useWishlist();
   const { ref, inView } = useInView<HTMLDivElement>();
 
@@ -79,52 +143,12 @@ export const Wishlist: React.FC = () => {
     };
   }, [productIds]);
 
-  const getVariantThumbnail = (variant: any) => {
-    return resolveProductImage(variant.productImages, variant.productType) || null;
-  };
-
   const handleRemove = async (variantId: number) => {
     try {
       await removeFromWishlist(variantId.toString());
       setWishlist(prev => prev.filter(item => item.variant.id !== variantId));
     } catch (error) {
       console.error("Failed to remove item", error);
-    }
-  };
-
-  const addToCartWithBottle = (item: WishlistItem, bottle: Bottle | null) => {
-    const bottlePrice = bottle?.price || 0;
-    const basePrice = item.variant.price + bottlePrice;
-
-    addItem({
-      id: '',
-      productId: item.variant.productId?.toString() || '0',
-      variantId: item.variant.id,
-      quantity: 1,
-      name: item.variant.productName || 'Product',
-      image: getVariantThumbnail(item.variant) || '',
-      size: item.variant.colorName || item.variant.size,
-      originalPrice: basePrice,
-      finalPrice: basePrice,
-      bottle: bottle ? { id: bottle.id, name: bottle.name, price: bottle.price } : undefined
-    });
-
-    handleRemove(item.variant.id);
-    setShowBottleModal(false);
-    setSelectedWishlistItem(null);
-  };
-
-  const handleAddToCart = (item: WishlistItem) => {
-    const productType = (item.variant.productType || '').toUpperCase();
-    const isAttar = productType === 'ATTAR' || productType === 'ATTARS';
-    const isPerfume = productType === 'PERFUME' || productType === 'PERFUMES';
-    const isFragranceVariant = isAttar || isPerfume;
-
-    if (isFragranceVariant) {
-      setSelectedWishlistItem(item);
-      setShowBottleModal(true);
-    } else {
-      addToCartWithBottle(item, null);
     }
   };
 
@@ -136,25 +160,8 @@ export const Wishlist: React.FC = () => {
     );
   }
 
-  const selectedProductType = selectedWishlistItem?.variant?.productType?.toUpperCase();
-
   return (
     <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-10 md:py-16 min-h-screen">
-      <BottleSelectionModal
-        isOpen={showBottleModal}
-        onClose={() => {
-          setShowBottleModal(false);
-          setSelectedWishlistItem(null);
-        }}
-        onConfirm={(bottle) => {
-          if (selectedWishlistItem) {
-            addToCartWithBottle(selectedWishlistItem, bottle);
-          }
-        }}
-        selectedSize={selectedWishlistItem?.variant?.size}
-        productType={selectedProductType === 'PERFUME' || selectedProductType === 'PERFUMES' ? 'PERFUME' : selectedProductType === 'ATTAR' || selectedProductType === 'ATTARS' ? 'ATTAR' : ''}
-      />
-
       <div className="flex items-center justify-between mb-8">
         <div>
           <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] mb-2 block">Saved Items</span>
@@ -164,53 +171,16 @@ export const Wishlist: React.FC = () => {
       </div>
 
       {wishlist.length > 0 ? (
-        <div ref={ref} className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 reveal ${inView ? 'in-view' : ''}`}>
+        <div ref={ref} className={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8 reveal ${inView ? 'in-view' : ''}`}>
           {wishlist.map((item, idx) => (
-            <div key={item.id} className={`card flex flex-col overflow-hidden stagger-${(idx % 3) + 1}`}>
-              <div className="product-media aspect-square bg-surface-variant">
-                {getVariantThumbnail(item.variant) ? (
-                  <img src={getImageUrl(getVariantThumbnail(item.variant))} alt={item.variant.productName || 'Product'} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-outline">
-                    <span className="material-symbols-outlined text-4xl">image</span>
-                  </div>
-                )}
-                <button
-                  onClick={() => handleRemove(item.variant.id)}
-                  className="absolute top-4 right-4 w-10 h-10 rounded-full bg-surface/80 backdrop-blur-md flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-surface transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  aria-label="Remove from wishlist"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
-              <div className="p-5 flex flex-col flex-1">
-                <div className="flex-1">
-                  <div className="text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase mb-1">
-                    Al Ahad
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2 line-clamp-1">
-                    <Link
-                      to={`/product/${item.variant.productId}`}
-                      className="link-underline rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      {item.variant.productName || 'Unknown Product'}
-                    </Link>
-                  </h3>
-                  <div className="text-on-surface-variant font-body-sm text-body-sm leading-relaxed mb-3">
-                    Size: {item.variant.size}
-                  </div>
-                  <div className="font-headline-sm text-headline-sm font-medium text-on-surface">
-                    {formatPrice(item.variant.price)}
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleAddToCart(item)}
-                  className="btn btn-primary mt-5 w-full !px-4 !py-2.5 gap-2"
-                >
-                  <span className="material-symbols-outlined text-[18px]">shopping_bag</span>
-                  Move to Cart
-                </button>
-              </div>
+            <div key={item.id} className={`stagger-${(idx % 3) + 1}`}>
+              <ProductCard
+                product={toWishlistProduct(item)}
+                defaultType={getWishlistDefaultType(item.variant.productType)}
+                primaryActionLabel="Move to Cart"
+                onAfterAddToCart={() => handleRemove(item.variant.id)}
+                onWishlistToggle={() => handleRemove(item.variant.id)}
+              />
             </div>
           ))}
         </div>

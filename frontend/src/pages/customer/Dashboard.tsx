@@ -149,7 +149,7 @@ export const Dashboard: React.FC = () => {
               <span className={`badge ${getStatusBadgeClass(recentOrder.status)}`}>
                 {formatOrderStatus(recentOrder.status)}
               </span>
-              <p className="font-headline-sm text-on-surface">{formatPrice(recentOrder.totalAmount)}</p>
+              <p className="price-text text-lg text-on-surface">{formatPrice(recentOrder.totalAmount)}</p>
             </div>
             <Link to={`/account/orders/${recentOrder.id}`} className="btn btn-outline whitespace-nowrap">
               View Details

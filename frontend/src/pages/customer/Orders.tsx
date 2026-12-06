@@ -116,7 +116,7 @@ export const Orders: React.FC = () => {
                     </div>
                     <div>
                       <p className="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Total</p>
-                      <p className="font-body-md text-on-surface">{formatPrice(order.totalAmount)}</p>
+                      <p className="price-text text-sm text-on-surface">{formatPrice(order.totalAmount)}</p>
                     </div>
                     <div>
                       <p className="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Order #</p>

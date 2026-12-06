@@ -182,6 +182,11 @@
     color: var(--accent-hover);
   }
 
+  /* Unified Storefront Price Typography */
+  .price-text {
+    @apply font-sans font-medium tabular-nums tracking-[0.015em];
+  }
+
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full;
     padding: .25rem .625rem;

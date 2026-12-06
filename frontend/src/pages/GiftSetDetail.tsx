@@ -683,7 +683,7 @@ export const GiftSetDetail: React.FC = () => {
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-md border-t border-[#E4DCC8] px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-serif text-[#121C2A] truncate font-medium">{giftSet.name}</p>
-          <p className="text-sm font-semibold text-[#121C2A]">{formatPrice(currentPrice)}</p>
+          <p className="price-text text-sm text-[#121C2A]">{formatPrice(currentPrice)}</p>
         </div>
         <button
           type="button"

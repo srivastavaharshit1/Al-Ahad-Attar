@@ -403,7 +403,7 @@ export const State02Success = ({ appliedPromo, handleRemove, savedAmount }: any)
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded" style={{ backgroundColor: C.burgundy, color: '#fff' }}>Applied</span>
           </div>
           <p className="text-[12px] pl-8" style={{ color: C.navy }}>
-            {appliedPromo?.generatedDescription || 'Festive bonus applied'} - You saved <span className="font-bold" style={{ color: C.burgundy }}>{formatPrice(savedAmount || 0)}</span> on your order!
+            {appliedPromo?.generatedDescription || 'Festive bonus applied'} - You saved <span className="price-text" style={{ color: C.burgundy }}>{formatPrice(savedAmount || 0)}</span> on your order!
           </p>
         </div>
         <div className="flex items-center justify-between mt-5 pt-4 border-t" style={{ borderColor: C.border }}>

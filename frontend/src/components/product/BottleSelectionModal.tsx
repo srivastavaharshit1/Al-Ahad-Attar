@@ -184,7 +184,7 @@ export const BottleSelectionModal: React.FC<BottleSelectionModalProps> = ({
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-[#e4dcc8]/40 w-full flex flex-col items-center">
-                    <div className="text-accent font-semibold text-xs tracking-wider uppercase">
+                    <div className="price-text text-accent text-xs tracking-wider uppercase">
                       {bottle.price === 0 ? 'Included' : `+${formatPrice(bottle.price)}`}
                     </div>
                     {!isBottleAvailable(bottle) && (

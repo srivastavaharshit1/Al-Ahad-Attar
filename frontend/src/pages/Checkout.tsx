@@ -378,7 +378,7 @@ export const Checkout: React.FC = () => {
               )}
               <div className="flex justify-between items-end mt-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: C.navyLight }}>QTY: {item.quantity}</div>
-                <div className="text-sm font-semibold" style={{ color: C.navy }}>
+                <div className="price-text text-sm" style={{ color: C.navy }}>
                   {formatPrice((item.finalPrice || 0) * item.quantity)}
                 </div>
               </div>
@@ -452,33 +452,33 @@ export const Checkout: React.FC = () => {
       <div className="space-y-3 text-xs mb-6 pb-6 border-b" style={{ borderColor: C.border }}>
         <div className="flex justify-between">
           <span style={{ color: C.navyLight }}>Subtotal</span>
-          <span style={{ color: C.navy }}>{formatPrice(subtotal)}</span>
+          <span className="price-text" style={{ color: C.navy }}>{formatPrice(subtotal)}</span>
         </div>
         <div className="flex justify-between">
           <span style={{ color: C.navyLight }}>Packaging</span>
-          <span className="uppercase" style={{ color: C.goldDark }}>{packagingTotal > 0 ? formatPrice(packagingTotal) : 'STANDARD (FREE)'}</span>
+          <span className={packagingTotal > 0 ? 'price-text uppercase' : 'uppercase'} style={{ color: C.goldDark }}>{packagingTotal > 0 ? formatPrice(packagingTotal) : 'STANDARD (FREE)'}</span>
         </div>
         {isGiftWrapped && settings?.isGiftWrapEnabled && (
           <div className="flex justify-between">
             <span style={{ color: C.navyLight }}>Gift Wrapping</span>
-            <span style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
+            <span className="price-text" style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
           </div>
         )}
         {offerDiscount > 0 && (
           <div className="flex justify-between">
             <span style={{ color: C.goldDark }}>Product Discounts</span>
-            <span style={{ color: C.goldDark }}>-{formatPrice(offerDiscount)}</span>
+            <span className="price-text" style={{ color: C.goldDark }}>-{formatPrice(offerDiscount)}</span>
           </div>
         )}
         {cartDiscount > 0 && (
           <div className="flex justify-between">
             <span style={{ color: C.goldDark }}>Cart Discount</span>
-            <span style={{ color: C.goldDark }}>-{formatPrice(cartDiscount)}</span>
+            <span className="price-text" style={{ color: C.goldDark }}>-{formatPrice(cartDiscount)}</span>
           </div>
         )}
         <div className="flex justify-between">
           <span style={{ color: C.navyLight }}>Standard Shipping</span>
-          <span style={{ color: shippingCost === 0 ? C.success : C.navy, fontWeight: shippingCost === 0 ? 600 : 400 }}>
+          <span className={shippingCost === 0 ? 'font-semibold' : 'price-text'} style={{ color: shippingCost === 0 ? C.success : C.navy }}>
             {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
           </span>
         </div>
@@ -490,7 +490,7 @@ export const Checkout: React.FC = () => {
           <span className="block text-base font-serif" style={{ color: C.navy }}>Total</span>
           <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: C.navyLight }}>INCLUDES ALL TAXES</span>
         </div>
-        <span className="text-3xl font-serif" style={{ color: C.navy }}>{formatPrice(total)}</span>
+        <span className="price-text text-2xl" style={{ color: C.navy }}>{formatPrice(total)}</span>
       </div>
 
       {/* Desktop Pay Button */}
@@ -994,7 +994,7 @@ export const Checkout: React.FC = () => {
           <div className="py-3 flex items-center justify-between gap-4">
              <div className="flex flex-col">
                <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: C.navyLight }}>TOTAL (INCL. TAXES)</span>
-               <span className="text-xl font-serif font-semibold" style={{ color: C.navy }}>{formatPrice(total)}</span>
+               <span className="price-text text-lg" style={{ color: C.navy }}>{formatPrice(total)}</span>
              </div>
              <div className="flex-grow max-w-[200px]">
                <PayButton full={true} showPrice={false} />
@@ -1081,7 +1081,7 @@ const MobileOrderSummary: React.FC<{
           </span>
           <span className="material-symbols-outlined text-base transition-transform" style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', color: C.navyLight }}>expand_more</span>
         </div>
-        <span className="text-lg font-serif" style={{ color: C.navy }}>{formatPrice(total)}</span>
+        <span className="price-text text-base" style={{ color: C.navy }}>{formatPrice(total)}</span>
       </button>
 
       {open && (
@@ -1114,7 +1114,7 @@ const MobileOrderSummary: React.FC<{
                   )}
                   <div className="flex justify-between items-end mt-1">
                     <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: C.navyLight }}>QTY: {item.quantity}</div>
-                    <div className="text-sm font-semibold" style={{ color: C.navy }}>
+                    <div className="price-text text-sm" style={{ color: C.navy }}>
                       {formatPrice((item.finalPrice || 0) * item.quantity)}
                     </div>
                   </div>
@@ -1156,33 +1156,33 @@ const MobileOrderSummary: React.FC<{
           <div className="space-y-3 text-xs mb-5 pb-5 border-b" style={{ borderColor: C.border }}>
             <div className="flex justify-between">
               <span style={{ color: C.navyLight }}>Subtotal</span>
-              <span style={{ color: C.navy }}>{formatPrice(subtotal)}</span>
+              <span className="price-text" style={{ color: C.navy }}>{formatPrice(subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span style={{ color: C.navyLight }}>Packaging</span>
-              <span className="uppercase" style={{ color: C.goldDark }}>{packagingTotal > 0 ? formatPrice(packagingTotal) : 'STANDARD (FREE)'}</span>
+              <span className={packagingTotal > 0 ? 'price-text uppercase' : 'uppercase'} style={{ color: C.goldDark }}>{packagingTotal > 0 ? formatPrice(packagingTotal) : 'STANDARD (FREE)'}</span>
             </div>
             {isGiftWrapped && settings?.isGiftWrapEnabled && (
               <div className="flex justify-between">
                 <span style={{ color: C.navyLight }}>Gift Wrapping</span>
-                <span style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
+                <span className="price-text" style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
               </div>
             )}
             {offerDiscount > 0 && (
               <div className="flex justify-between">
                 <span style={{ color: C.goldDark }}>Product Discounts</span>
-                <span style={{ color: C.goldDark }}>-{formatPrice(offerDiscount)}</span>
+                <span className="price-text" style={{ color: C.goldDark }}>-{formatPrice(offerDiscount)}</span>
               </div>
             )}
             {cartDiscount > 0 && (
               <div className="flex justify-between">
                 <span style={{ color: C.goldDark }}>Cart Discount</span>
-                <span style={{ color: C.goldDark }}>-{formatPrice(cartDiscount)}</span>
+                <span className="price-text" style={{ color: C.goldDark }}>-{formatPrice(cartDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between">
               <span style={{ color: C.navyLight }}>Standard Shipping</span>
-              <span style={{ color: shippingCost === 0 ? C.success : C.navy, fontWeight: shippingCost === 0 ? 600 : 400 }}>
+              <span className={shippingCost === 0 ? 'font-semibold' : 'price-text'} style={{ color: shippingCost === 0 ? C.success : C.navy }}>
                 {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
               </span>
             </div>
@@ -1194,7 +1194,7 @@ const MobileOrderSummary: React.FC<{
               <span className="block text-base font-serif" style={{ color: C.navy }}>Total</span>
               <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: C.navyLight }}>INCLUDES ALL TAXES</span>
             </div>
-            <span className="text-2xl font-serif" style={{ color: C.navy }}>{formatPrice(total)}</span>
+            <span className="price-text text-2xl" style={{ color: C.navy }}>{formatPrice(total)}</span>
           </div>
         </div>
       )}

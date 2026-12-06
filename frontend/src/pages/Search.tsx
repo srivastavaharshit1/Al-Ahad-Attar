@@ -3,8 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { productService } from '../services/productService';
 import { categoryService } from '../services/categoryService';
 import type { Product, Category } from '../types';
+import { Sparkles } from 'lucide-react';
 import { formatPrice } from '../utils/formatPrice';
 import { getImageUrl } from '../utils/getImageUrl';
+import { ProductCard } from '../components/product/ProductCard';
+import { sanitizeText } from '../utils/textUtils';
 import { Pagination } from '../components/ui/Pagination';
 import { Loader } from '../components/ui/Loader';
 import { useInView } from '../hooks/useInView';
@@ -259,45 +262,62 @@ export const Search: React.FC = () => {
           ) : (
             <div
               ref={gridRef}
-              className={`reveal ${gridInView ? 'in-view' : ''} ${view === 'grid' ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-8" : "space-y-4"}`}
+              className={`reveal ${gridInView ? 'in-view' : ''} ${view === 'grid' ? "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 lg:gap-7" : "space-y-4"}`}
             >
-              {results.map((item) => (
-                <div key={item.id} className={`card group overflow-hidden ${view === 'list' ? 'flex flex-row items-center p-4 gap-6' : 'flex flex-col'}`}>
-                  <div className={`product-media bg-surface-container-low flex-shrink-0 ${view === 'list' ? 'w-32 h-32 rounded-md' : 'aspect-square'}`}>
-                    {getProductImage(item) ? (
-                      <img src={getImageUrl(getProductImage(item))} alt={item.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-on-surface-variant">
-                        <span className="material-symbols-outlined text-4xl">image</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className={`flex flex-col flex-grow ${view === 'grid' ? 'p-5' : ''}`}>
+              {results.map((item) =>
+                view === 'grid' ? (
+                  <ProductCard key={item.id} product={item} />
+                ) : (
+                  <div
+                    key={item.id}
+                    className="group relative flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#e4dcc8]/80 hover:border-[#d4af37]/75 shadow-[0_2px_12px_rgba(26,29,36,0.03)] hover:shadow-[0_14px_34px_rgba(26,29,36,0.08)] transition-all duration-300"
+                  >
                     <Link
                       to={`/product/${item.id}`}
-                      className="font-label-lg hover:text-accent focus-visible:text-accent focus-visible:outline-none transition-colors mb-1"
+                      className="w-full sm:w-36 aspect-square sm:h-36 rounded-xl bg-gradient-to-b from-[#faf7f0] to-[#f2ece0] overflow-hidden flex-shrink-0 border border-[#e4dcc8]/50 block"
                     >
-                      {item.name}
+                      {getProductImage(item) ? (
+                        <img
+                          src={getImageUrl(getProductImage(item))}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-[#948a72]/70">
+                          <Sparkles className="w-7 h-7 stroke-[1.25] text-[#c59b38]" />
+                        </div>
+                      )}
                     </Link>
-                    <p className="text-sm text-on-surface-variant mb-4">{item.category?.name}</p>
 
-                    <div className={`mt-auto ${view === 'list' ? 'flex items-center justify-between gap-4' : ''}`}>
-                      <div className={`flex items-center gap-2 ${view === 'grid' ? 'mb-4' : ''}`}>
-                        <span className="font-headline-sm">{formatPrice(getProductPrice(item))}</span>
-                      </div>
-
+                    <div className="flex flex-col flex-grow min-w-0">
+                      {item.category?.name && (
+                        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8c6b1f] mb-1">
+                          {item.category.name}
+                        </span>
+                      )}
                       <Link
                         to={`/product/${item.id}`}
-                        className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${view === 'list' ? 'btn-primary px-6 py-2 rounded' : 'w-full btn-outline flex items-center justify-center gap-2 py-2 rounded'}`}
+                        className="font-serif text-lg sm:text-xl text-ink hover:text-[#a6822e] focus-visible:text-[#a6822e] focus-visible:outline-none transition-colors mb-2 truncate"
                       >
-                        {view === 'grid' && <span className="material-symbols-outlined text-sm">visibility</span>}
-                        View Product
+                        {sanitizeText(item.name)}
                       </Link>
+
+                      <div className="mt-auto pt-3 border-t border-[#efe9da]/80 flex items-center justify-between gap-4">
+                        <span className="price-text text-lg sm:text-xl text-ink tracking-tight">
+                          {formatPrice(getProductPrice(item))}
+                        </span>
+
+                        <Link
+                          to={`/product/${item.id}`}
+                          className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-ink text-[#fbf9f5] border border-accent/30 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-accent hover:text-ink hover:border-accent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                        >
+                          View Product
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              )}
             </div>
           )}
 

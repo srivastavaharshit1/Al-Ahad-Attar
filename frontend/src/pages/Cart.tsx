@@ -170,11 +170,11 @@ export const Cart: React.FC = () => {
                     </div>
                     
                     <div className="text-right shrink-0">
-                      <span className="text-lg font-serif block" style={{ color: C.navy }}>
+                      <span className="price-text text-lg block" style={{ color: C.navy }}>
                         {item.freeItem ? 'FREE' : formatPrice((item.finalPrice || 0) * item.quantity)}
                       </span>
                       {!item.freeItem && (item.discountAmount || 0) > 0 && (
-                        <span className="text-[10px] line-through block mt-1" style={{ color: C.navyLight }}>
+                        <span className="price-text text-[10px] line-through block mt-1" style={{ color: C.navyLight }}>
                           {formatPrice((item.originalPrice || 0) * item.quantity)}
                         </span>
                       )}
@@ -387,27 +387,27 @@ export const Cart: React.FC = () => {
                 <div className="space-y-3 text-[12px] mb-6">
                   <div className="flex justify-between">
                     <span style={{ color: C.navyLight }}>Subtotal</span>
-                    <span style={{ color: C.navy }}>{formatPrice(itemsSubtotalWithoutPackaging)}</span>
+                    <span className="price-text" style={{ color: C.navy }}>{formatPrice(itemsSubtotalWithoutPackaging)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span style={{ color: C.navyLight }}>Packaging Upgrades</span>
-                    <span className="uppercase" style={{ color: C.goldDark }}>{packagingUpgradesPrice > 0 ? formatPrice(packagingUpgradesPrice) : 'STANDARD (FREE)'}</span>
+                    <span className={packagingUpgradesPrice > 0 ? 'price-text uppercase' : 'uppercase'} style={{ color: C.goldDark }}>{packagingUpgradesPrice > 0 ? formatPrice(packagingUpgradesPrice) : 'STANDARD (FREE)'}</span>
                   </div>
                   {isGiftWrapped && settings?.isGiftWrapEnabled && (
                     <div className="flex justify-between">
                       <span style={{ color: C.navyLight }}>Gift Wrapping</span>
-                      <span style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
+                      <span className="price-text" style={{ color: C.navy }}>{formatPrice(selectedGiftPrice)}</span>
                     </div>
                   )}
                   {(offerDiscount + cartDiscount) > 0 && (
                     <div className="flex justify-between">
                       <span style={{ color: C.goldDark }}>Discount</span>
-                      <span style={{ color: C.goldDark }}>-{formatPrice(offerDiscount + cartDiscount)}</span>
+                      <span className="price-text" style={{ color: C.goldDark }}>-{formatPrice(offerDiscount + cartDiscount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span style={{ color: C.navyLight }}>Standard Shipping</span>
-                    <span style={{ color: shippingCost === 0 ? C.success : C.navy, fontWeight: shippingCost === 0 ? 600 : 400 }}>
+                    <span className={shippingCost === 0 ? 'font-semibold' : 'price-text'} style={{ color: shippingCost === 0 ? C.success : C.navy }}>
                       {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
                     </span>
                   </div>
@@ -420,7 +420,7 @@ export const Cart: React.FC = () => {
                     <span className="block text-base font-serif" style={{ color: C.navy }}>Total</span>
                     <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: C.navyLight }}>INCLUDES ALL TAXES</span>
                   </div>
-                  <span className="text-3xl font-serif" style={{ color: C.navy }}>{formatPrice(total)}</span>
+                  <span className="price-text text-2xl" style={{ color: C.navy }}>{formatPrice(total)}</span>
                 </div>
                 
                 <Link

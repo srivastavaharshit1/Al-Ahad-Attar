@@ -17,9 +17,18 @@ import { sanitizeText } from '../../utils/textUtils';
 interface ProductCardProps {
   product: Product;
   defaultType?: string;
+  primaryActionLabel?: string;
+  onAfterAddToCart?: (variantId: number) => void;
+  onWishlistToggle?: (variantId: number) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, defaultType }) => {
+export const ProductCard: React.FC<ProductCardProps> = React.memo(({
+  product,
+  defaultType,
+  primaryActionLabel,
+  onAfterAddToCart,
+  onWishlistToggle,
+}) => {
   const navigate = useNavigate();
   const [showBottleModal, setShowBottleModal] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -33,6 +42,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
   // Local fallback (only triggers if we are passed a detailed Product without a thumbnail)
   if (!selectedImage && product.images && product.images.length > 0) {
     selectedImage = resolveProductImage(product.images, defaultType);
+  }
+  if (!selectedImage && defaultVariant?.imageUrl) {
+    selectedImage = defaultVariant.imageUrl;
   }
 
   const image = selectedImage || '';
@@ -93,7 +105,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
 
   const price = cardPrice;
   const variantId = cardVariantId;
-  const size = cardSize;
+  const size = cardSize || defaultVariant?.colorName || '';
   const stock = defaultVariant?.stock !== undefined ? defaultVariant.stock : (product as any).totalStock;
 
   // Assuming `oldPrice` might be available if there's a discount
@@ -154,6 +166,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
       bottle: bottle ? { id: bottle.id, name: bottle.name, price: bottle.price } : undefined
     });
     setShowBottleModal(false);
+    onAfterAddToCart?.(variantId);
   };
 
   const handleQuickView = (e: React.MouseEvent) => {
@@ -166,6 +179,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
     e.preventDefault();
     e.stopPropagation();
     if (!variantId) return;
+    if (onWishlistToggle) {
+      onWishlistToggle(variantId);
+      return;
+    }
     if (inWishlist) {
       removeFromWishlist(variantId.toString());
     } else {
@@ -267,7 +284,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
                 disabled={!variantId || stock === 0}
                 className="flex-1 min-w-0 h-8 px-1.5 inline-flex items-center justify-center rounded-[9999px] bg-ink text-[#fbf9f5] border border-accent/30 text-[8.5px] font-semibold uppercase tracking-[0.06em] hover:bg-accent hover:text-ink hover:border-accent active:scale-[0.98] transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-ink disabled:hover:text-[#fbf9f5] whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
               >
-                Add to Cart
+                {primaryActionLabel || 'Add to Cart'}
               </button>
             </div>
           </div>
@@ -278,8 +295,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
               onClick={handleAddToCart}
               disabled={!variantId || stock === 0}
               className="w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center cursor-pointer disabled:opacity-40"
-              aria-label="Add to cart"
-              title="Add to cart"
+              aria-label={primaryActionLabel || 'Add to cart'}
+              title={primaryActionLabel || 'Add to cart'}
             >
               <span className="w-9 h-9 rounded-[9999px] bg-ink/95 text-[#fbf9f5] border border-[#d4af37]/45 shadow-[0_6px_16px_rgba(18,28,42,0.24)] flex items-center justify-center active:scale-95 hover:bg-accent hover:text-ink transition-colors">
                 <ShoppingCart className="w-4 h-4" />
