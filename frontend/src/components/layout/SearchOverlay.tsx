@@ -476,7 +476,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
 
                         {/* Bottom Row: Price & VIEW DETAILS */}
                         <div className="flex items-center justify-between pt-3 border-t border-[#E4DCC8]/50 mt-auto">
-                          <span className="font-serif text-sm font-semibold text-[#121C2A]">
+                          <span className="font-sans text-sm font-medium text-[#121C2A]/90 tracking-[0.01em] tabular-nums">
                             {price > 0 ? formatPrice(price) : 'Inquire'}
                           </span>
                           <span className="text-[10px] font-semibold tracking-widest uppercase text-[#C8A55E] group-hover:text-[#121C2A] transition-colors flex items-center gap-1">

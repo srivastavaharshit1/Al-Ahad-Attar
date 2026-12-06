@@ -338,7 +338,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
                   {formatPrice(Number(oldPrice))}
                 </span>
               )}
-              <span className="font-serif font-bold text-ink text-[15px] sm:text-[18px] tracking-tight tabular-nums">
+              <span className="font-sans font-medium text-ink/90 text-[13.5px] sm:text-[15px] tracking-[0.02em] tabular-nums">
                 {formatPrice(Number(price))}
               </span>
             </div>

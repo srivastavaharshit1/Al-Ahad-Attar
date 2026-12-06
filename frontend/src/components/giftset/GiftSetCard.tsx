@@ -241,7 +241,7 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
 
         {/* Price Row (Clean without dividing border) */}
         <div className="flex items-baseline gap-2 pt-1">
-          <span className="font-serif font-bold text-[#121C2A] text-lg sm:text-xl tracking-tight">
+          <span className="font-sans font-medium text-[#121C2A]/90 text-sm sm:text-[15.5px] tracking-[0.02em] tabular-nums">
             {formatPrice(currentPrice)}
           </span>
           {originalPrice && (

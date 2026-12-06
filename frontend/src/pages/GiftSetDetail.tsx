@@ -336,11 +336,11 @@ export const GiftSetDetail: React.FC = () => {
 
             {/* Price Section */}
             <div className="flex flex-wrap items-baseline gap-3 mb-4 pb-4 border-b border-[#E4DCC8]">
-              <span className="font-serif text-3xl sm:text-4xl text-[#121C2A] font-semibold">
+              <span className="font-sans text-2xl sm:text-[28px] text-[#121C2A]/95 font-medium tracking-[0.01em] tabular-nums">
                 {formatPrice(currentPrice)}
               </span>
               {originalPrice && (
-                <span className="font-serif text-xl sm:text-2xl text-[#8A8171] line-through font-light">
+                <span className="font-sans text-base sm:text-lg text-[#8A8171] line-through font-normal tabular-nums">
                   {formatPrice(originalPrice)}
                 </span>
               )}

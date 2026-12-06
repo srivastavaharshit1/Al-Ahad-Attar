@@ -703,7 +703,7 @@ export const ProductPage: React.FC = () => {
 
             {/* Price Block */}
             <div className="flex flex-wrap items-baseline gap-2 mb-5">
-              <span className="font-serif text-3xl sm:text-4xl text-[#121C2A] font-semibold">
+              <span className="font-sans text-2xl sm:text-[28px] text-[#121C2A]/95 font-medium tracking-[0.01em] tabular-nums">
                 {selectedVariant ? formatPrice(selectedVariant.price) : 'N/A'}
               </span>
               <span className="text-[10px] text-[#8C8270] font-medium tracking-wider uppercase ml-1">
@@ -802,7 +802,7 @@ export const ProductPage: React.FC = () => {
                         <span className="block font-serif text-sm sm:text-base text-[#121C2A] font-normal tracking-wide">
                           {formatVariantVolume(variant.size) || variant.colorName}
                         </span>
-                        <span className="block font-serif text-xs sm:text-sm font-semibold text-[#121C2A] mt-0.5">
+                        <span className="block font-sans text-xs sm:text-[13px] font-medium text-[#121C2A]/90 tracking-[0.01em] tabular-nums mt-0.5">
                           {formatPrice(variant.price)}
                         </span>
                         <span
@@ -1014,7 +1014,7 @@ export const ProductPage: React.FC = () => {
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-t border-[#E4DCC8] px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-serif text-[#121C2A] truncate font-medium">{product.name}</p>
-            <p className="text-sm font-semibold text-[#121C2A]">
+            <p className="text-sm font-sans font-medium text-[#121C2A]/90 tabular-nums">
               {formatPrice(selectedVariant.price)}
             </p>
           </div>
