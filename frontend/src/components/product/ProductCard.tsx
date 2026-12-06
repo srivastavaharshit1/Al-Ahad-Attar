@@ -182,18 +182,18 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
         selectedSize={size}
         productType={isPerfume ? 'PERFUME' : isAttar ? 'ATTAR' : ''}
       />
-      <div className="group flex flex-col bg-white rounded-[2px] border border-[#e4dcc8]/70 hover:border-accent/55 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_20px_44px_rgba(18,28,42,0.12)] overflow-hidden h-full">
+      <div className="group flex flex-col bg-white rounded-2xl border border-[#e4dcc8]/80 hover:border-[#d4af37]/75 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 shadow-[0_6px_24px_rgba(18,28,42,0.04)] hover:shadow-[0_22px_48px_rgba(18,28,42,0.12)] overflow-hidden h-full">
         {/* 1:1 Image Container */}
-        <div className="product-media relative aspect-square bg-[#f5f1e8] overflow-hidden">
+        <div className="product-media relative aspect-square bg-[#f6f2e9] overflow-hidden">
           {/* Promo / Featured Badges */}
-          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
             {badgeText && (
-              <span className="home-badge-sheen bg-accent text-ink text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
+              <span className="home-badge-sheen bg-[#d4af37]/95 backdrop-blur-sm text-ink text-[8.5px] sm:text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[9999px] border border-white/40 shadow-sm">
                 {badgeText}
               </span>
             )}
             {product.featured && !badgeText && (
-              <span className="home-badge-sheen bg-ink text-accent text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
+              <span className="home-badge-sheen bg-ink/90 backdrop-blur-sm text-[#e6c76c] text-[8.5px] sm:text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[9999px] border border-[#d4af37]/35 shadow-sm">
                 Featured
               </span>
             )}
@@ -209,8 +209,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
 
           {/* Out of stock overlay */}
           {stock === 0 && (
-            <div className="absolute inset-0 z-[5] bg-white/70 backdrop-blur-[2px] flex items-center justify-center">
-              <span className="bg-ink/90 text-white text-[10px] font-label-md uppercase tracking-[0.22em] px-4 py-1.5 rounded-[1px]">
+            <div className="absolute inset-0 z-[5] bg-[#fbf9f5]/75 backdrop-blur-[2px] flex items-center justify-center">
+              <span className="bg-ink/90 text-white text-[9.5px] font-semibold uppercase tracking-[0.22em] px-4 py-1.5 rounded-[9999px] border border-[#d4af37]/30 shadow-md">
                 Sold Out
               </span>
             </div>
@@ -226,7 +226,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
                 <img
                   src={getImageUrl(image)}
                   alt={product.name}
-                  className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] img-blur-up ${imageLoaded ? 'loaded' : ''}`}
+                  className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] img-blur-up ${imageLoaded ? 'loaded' : ''}`}
                   loading="lazy"
                   decoding="async"
                   onLoad={() => setImageLoaded(true)}
@@ -238,11 +238,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
                   <img
                     src={getImageUrl(secondaryImage)}
                     alt={`${product.name} alternate view`}
-                    className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] pointer-events-none"
+                    className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] pointer-events-none"
                     loading="lazy"
                     decoding="async"
                   />
                 )}
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#121c2a]/18 via-[#121c2a]/[0.03] to-transparent pointer-events-none" aria-hidden="true" />
               </div>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-[#f8f5ec]">
@@ -272,76 +273,82 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
           </div>
 
           {/* Mobile Quick Add Floating Button (accessible on touch devices) */}
-          <div className="md:hidden absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 z-10">
+          <div className="md:hidden absolute bottom-1.5 right-1.5 z-10">
             <button
               onClick={handleAddToCart}
               disabled={!variantId || stock === 0}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-ink text-white shadow-md flex items-center justify-center active:scale-95 disabled:opacity-40 hover:bg-accent hover:text-ink transition-colors cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center cursor-pointer disabled:opacity-40"
               aria-label="Add to cart"
               title="Add to cart"
             >
-              <ShoppingCart className="w-4.5 h-4.5" />
+              <span className="w-9 h-9 rounded-[9999px] bg-ink/95 text-[#fbf9f5] border border-[#d4af37]/45 shadow-[0_6px_16px_rgba(18,28,42,0.24)] flex items-center justify-center active:scale-95 hover:bg-accent hover:text-ink transition-colors">
+                <ShoppingCart className="w-4 h-4" />
+              </span>
             </button>
           </div>
         </div>
 
         {/* Product Details */}
-        <div className="p-3 sm:p-5 flex flex-col items-center text-center bg-white flex-1 justify-between">
-          <div className="w-full">
-            {/* Category Eyebrow */}
-            <span className="text-[8px] sm:text-[9px] text-[#8a8171] uppercase tracking-[0.18em] sm:tracking-[0.22em] font-medium mb-1 sm:mb-1.5 block truncate">
-              {(product.category?.type === 'BAKHOOR' || (product as any).categoryType === 'BAKHOOR' || product.category?.name?.toLowerCase() === 'bakhoor')
-                ? 'Bakhoor'
-                : defaultType === 'perfume' ? 'Perfumes' : defaultType === 'attar' ? 'Attars' : (product.category?.name || (product as any).categoryName || 'Fragrance')}
-            </span>
+        <div className="px-3.5 py-4 sm:px-5 sm:py-5 flex flex-col items-center text-center bg-gradient-to-b from-white via-white to-[#fcf9f2] flex-1 justify-between">
+          <div className="w-full flex flex-col items-center">
+            {/* Category Eyebrow with flanking gold accents */}
+            <div className="inline-flex items-center justify-center gap-2 mb-1.5 max-w-full">
+              <span className="w-3 h-px bg-[#d4af37]/55 shrink-0" aria-hidden="true" />
+              <span className="text-[8.5px] sm:text-[9.5px] text-[#9b7622] uppercase tracking-[0.22em] font-semibold truncate">
+                {(product.category?.type === 'BAKHOOR' || (product as any).categoryType === 'BAKHOOR' || product.category?.name?.toLowerCase() === 'bakhoor')
+                  ? 'Bakhoor'
+                  : defaultType === 'perfume' ? 'Perfumes' : defaultType === 'attar' ? 'Attars' : (product.category?.name || (product as any).categoryName || 'Fragrance')}
+              </span>
+              <span className="w-3 h-px bg-[#d4af37]/55 shrink-0" aria-hidden="true" />
+            </div>
 
             {/* Product Title */}
             <Link
               to={`/product/${product.id}${defaultType ? `?type=${defaultType}` : ''}`}
-              className="rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent block"
+              className="rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent block w-full"
             >
-              <h3 className="font-headline-md text-[13px] xs:text-[13.5px] sm:text-base md:text-lg text-ink group-hover:text-accent transition-colors duration-300 line-clamp-2 font-normal tracking-wide leading-snug min-h-[2.25rem] sm:min-h-[2.6rem] flex items-center justify-center">
+              <h3 className="font-headline-md text-[14px] sm:text-[17px] md:text-[18px] text-ink group-hover:text-[#90690a] transition-colors duration-300 line-clamp-2 font-normal tracking-wide leading-snug">
                 {sanitizeText(product.name)}
               </h3>
             </Link>
 
-            {/* Star Rating */}
-            <div className="flex items-center justify-center gap-1 my-1 sm:my-2 min-h-[16px] sm:min-h-[18px]">
-              {(() => {
-                const rating = (product as any).averageRating ?? product.averageRating ?? 0;
-                const count = (product as any).reviewCount ?? product.reviewCount ?? 0;
-                if (count > 0) {
-                  return (
-                    <div className="flex items-center gap-1">
-                      <StarRating rating={rating} size={11} />
-                      <span className="text-[9.5px] sm:text-[10px] text-[#8a8171] font-mono">({count})</span>
-                    </div>
-                  );
-                }
-                return null;
-              })()}
-            </div>
+            {/* Star Rating (only takes space when reviews exist) */}
+            {(() => {
+              const rating = (product as any).averageRating ?? product.averageRating ?? 0;
+              const count = (product as any).reviewCount ?? product.reviewCount ?? 0;
+              if (count <= 0) return null;
+              return (
+                <div className="flex items-center justify-center gap-1.5 mt-2">
+                  <StarRating rating={rating} size={11} />
+                  <span className="text-[9.5px] sm:text-[10px] text-[#8a8171] font-mono">({count})</span>
+                </div>
+              );
+            })()}
           </div>
 
-          {/* Pricing & Size Tag */}
-          <div className="pt-2 mt-auto border-t border-[#e4dcc8]/40 w-full flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+          {/* Champagne Gold Divider + Pricing & Size Pill */}
+          <div className="w-full mt-3.5 pt-3 relative flex items-center justify-center gap-2 flex-wrap">
+            <span
+              className="absolute top-0 inset-x-2 h-px bg-gradient-to-r from-transparent via-[#d4af37]/35 to-transparent pointer-events-none"
+              aria-hidden="true"
+            />
             <div className="flex items-baseline gap-1.5 sm:gap-2">
               {oldPrice && (
                 <span className="text-[11px] sm:text-xs text-[#8a8171] line-through font-light">
                   {formatPrice(Number(oldPrice))}
                 </span>
               )}
-              <span className="font-semibold text-ink text-xs xs:text-sm sm:text-base tracking-wide">
+              <span className="font-serif font-bold text-ink text-[15px] sm:text-[18px] tracking-tight tabular-nums">
                 {formatPrice(Number(price))}
               </span>
             </div>
 
             {((product as any).colorCount > 1) ? (
-              <span className="text-[8px] sm:text-[9px] text-accent tracking-[0.14em] uppercase font-semibold bg-accent/10 px-1.5 py-0.5 rounded-[1px] border border-accent/25">
+              <span className="text-[8.5px] sm:text-[9px] text-[#9b7622] tracking-[0.14em] uppercase font-semibold bg-[#fdf8eb] px-2.5 py-0.5 rounded-[9999px] border border-[#d4af37]/35">
                 +{(product as any).colorCount} {(defaultVariant?.colorName || product.variants?.some((v: any) => v.colorName)) ? 'Colours' : 'Variants'}
               </span>
             ) : size ? (
-              <span className="text-[8px] sm:text-[9px] text-[#8a8171] tracking-[0.16em] uppercase font-medium bg-[#f5f1e8] px-1.5 py-0.5 rounded-[1px] border border-[#e4dcc8]/60">
+              <span className="text-[8.5px] sm:text-[9px] text-[#6d6455] tracking-[0.15em] uppercase font-medium bg-[#f6f1e6] px-2.5 py-0.5 rounded-[9999px] border border-[#e4dcc8]">
                 {size}
               </span>
             ) : null}
