@@ -68,11 +68,11 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
               </span>
               <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide leading-tight">
+            <h2 className="home-heading-reveal font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide leading-tight">
               {heading}
             </h2>
             {description && (
-              <p className="mt-2.5 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
+              <p className="home-sub-reveal mt-2.5 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
                 {description}
               </p>
             )}
@@ -86,7 +86,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
                 aria-label={`Previous items in ${heading}`}
                 disabled={!canScrollLeft}
                 onClick={() => scroll('prev')}
-                className="w-9 h-9 rounded-full border border-[#e4dcc8] flex items-center justify-center text-ink transition-all duration-300 hover:border-accent hover:text-accent hover:bg-accent/5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:border-[#e4dcc8] disabled:hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="w-9 h-9 rounded-full border border-[#e4dcc8] flex items-center justify-center text-ink transition-all duration-300 hover:border-accent hover:text-accent hover:bg-accent/5 hover:scale-110 hover:shadow-[0_4px_14px_rgba(212,175,55,0.2)] active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none disabled:hover:bg-transparent disabled:hover:border-[#e4dcc8] disabled:hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -95,7 +95,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
                 aria-label={`Next items in ${heading}`}
                 disabled={!canScrollRight}
                 onClick={() => scroll('next')}
-                className="w-9 h-9 rounded-full border border-[#e4dcc8] flex items-center justify-center text-ink transition-all duration-300 hover:border-accent hover:text-accent hover:bg-accent/5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:border-[#e4dcc8] disabled:hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="w-9 h-9 rounded-full border border-[#e4dcc8] flex items-center justify-center text-ink transition-all duration-300 hover:border-accent hover:text-accent hover:bg-accent/5 hover:scale-110 hover:shadow-[0_4px_14px_rgba(212,175,55,0.2)] active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none disabled:hover:bg-transparent disabled:hover:border-[#e4dcc8] disabled:hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -112,7 +112,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         </div>
 
         {/* Delicate Golden Divider */}
-        <div className="mt-5 mb-7 sm:mt-6 sm:mb-8 h-px bg-[#e4dcc8]/60" />
+        <div className="home-divider-draw mt-5 mb-7 sm:mt-6 sm:mb-8 h-[1.5px] bg-gradient-to-r from-[#d4af37]/55 via-[#e4dcc8]/75 to-transparent" />
 
         {/* Carousel Track */}
         <div

@@ -22,6 +22,34 @@ export const Home: React.FC = () => {
   const [giftSets, setGiftSets] = useState<GiftSet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const scrollBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = scrollBarRef.current;
+      if (!bar) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const loadHomepageData = async (currentRetryCount = 0) => {
     try {
@@ -91,6 +119,15 @@ export const Home: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col font-light relative">
+      {/* Live Golden Scroll Progress Hairline */}
+      <div className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none" aria-hidden="true">
+        <div
+          ref={scrollBarRef}
+          className="home-scroll-progress h-full origin-left bg-gradient-to-r from-[#b8860b] via-[#d4af37] to-[#f7ecc9] shadow-[0_0_10px_rgba(212,175,55,0.8)]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
+
       <SEO
         title="Al Ahad Attars"
         description="Discover Al Ahad Attars, your premier destination for luxury Arabic perfumery. Shop our exquisite collection of premium attars, rich ouds, and fine fragrances."
@@ -117,6 +154,8 @@ export const Home: React.FC = () => {
       {(!data || isSectionVisible('hero')) && (
         <HeroSection heroes={data?.heroes || EMPTY_HEROES} />
       )}
+
+      <LuxuryMarqueeRibbon />
 
       {loading && !data ? (
         <HomeSkeleton />
@@ -289,8 +328,50 @@ const HomeSkeleton = () => (
 
 // --- Sections ---
 
+const MARQUEE_ITEMS = [
+  'PURE HERBAL ATTARS',
+  'TRADITIONAL DEG-BHAPKA DISTILLATION',
+  'HANDCRAFTED BAKHOOR',
+  '100% ALCOHOL-FREE ELIXIRS',
+  'ROYAL CAMBODIAN OUD',
+  'SIGNATURE GIFT PRESENTATION',
+] as const;
+
+const PROMO_MOTES = [
+  { left: '8%',  size: '6px',  dur: '7.5s', delay: '0s',    drift: '22px' },
+  { left: '19%', size: '9px',  dur: '9.2s', delay: '1.2s',  drift: '-18px' },
+  { left: '31%', size: '5px',  dur: '6.8s', delay: '2.6s',  drift: '16px' },
+  { left: '44%', size: '8px',  dur: '8.4s', delay: '0.6s',  drift: '-24px' },
+  { left: '58%', size: '7px',  dur: '7.8s', delay: '3.4s',  drift: '20px' },
+  { left: '70%', size: '10px', dur: '9.8s', delay: '1.8s',  drift: '-16px' },
+  { left: '82%', size: '5px',  dur: '7.0s', delay: '4.1s',  drift: '24px' },
+  { left: '92%', size: '8px',  dur: '8.8s', delay: '2.2s',  drift: '-20px' },
+] as const;
+
+const LuxuryMarqueeRibbon = () => (
+  <div
+    className="home-marquee-wrap bg-[#111C2E] border-y border-[#d4af37]/30 py-3"
+    aria-label="Al Ahad Attars craftsmanship highlights"
+  >
+    <div className="home-marquee-track items-center">
+      {[0, 1].map((dup) => (
+        <div key={dup} className="flex items-center shrink-0" aria-hidden={dup === 1}>
+          {MARQUEE_ITEMS.map((item) => (
+            <div key={`${dup}-${item}`} className="flex items-center gap-6 sm:gap-8 px-4 sm:px-6">
+              <span className="text-[10px] sm:text-[11px] font-label-md uppercase tracking-[0.26em] text-[#fbf8f4]/90 whitespace-nowrap">
+                {item}
+              </span>
+              <Sparkles className="w-3 h-3 text-[#d4af37] home-spin-slow shrink-0" aria-hidden="true" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const RevealSection: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
-  const { ref, inView } = useInView(0.06);
+  const { ref, inView } = useInView(0.03);
   return (
     <div ref={ref} className={`section-reveal ${inView ? 'is-visible' : ''} ${className}`}>
       {children}
@@ -672,11 +753,11 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
           </span>
           <span className="w-5 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
-        <h2 className="font-headline-lg text-3xl sm:text-4xl md:text-5xl text-ink font-normal tracking-wide">
+        <h2 className="home-heading-reveal font-headline-lg text-3xl sm:text-4xl md:text-5xl text-ink font-normal tracking-wide">
           {section?.title || 'Featured Categories'}
         </h2>
         {section?.description && (
-          <p className="mt-4 font-body-md text-on-surface-variant max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+          <p className="home-sub-reveal mt-4 font-body-md text-on-surface-variant max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
             {section.description}
           </p>
         )}
@@ -687,8 +768,9 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
           <div key={cat.id} className="stagger-card">
             <Link
               to={cat.homepageButtonUrl || `/category/${cat.type.toLowerCase()}`}
-              className="group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[#e4dcc8]/60 hover:border-accent/40 flex flex-col justify-end transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-sm hover:shadow-[0_16px_40px_rgba(18,28,42,0.12)] block"
+              className="home-category-card home-category-sheen group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[#e4dcc8]/60 hover:border-accent/55 flex flex-col justify-end transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 shadow-sm hover:shadow-[0_20px_44px_rgba(18,28,42,0.15)] block"
             >
+              <div className="home-category-frame" aria-hidden="true" />
               <div className="absolute inset-0 bg-black overflow-hidden">
                 <picture>
                   {cat.mobileImageUrl && <source media="(max-width: 768px)" srcSet={getImageUrl(cat.mobileImageUrl)} />}
@@ -697,7 +779,7 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
                       src={getImageUrl(cat.desktopImageUrl)}
                       alt={cat.homepageTitle || cat.name}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
@@ -725,7 +807,7 @@ const CategoriesSection = ({ categories, section }: { categories: any[], section
                 )}
                 <span className="relative inline-flex items-center gap-2 text-[10px] text-accent uppercase tracking-[0.2em] font-semibold pb-1 group-hover:gap-3 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]">
                   <span>{cat.homepageButtonText || 'EXPLORE COLLECTION'}</span>
-                  <span className="text-xs transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">→</span>
+                  <span className="home-arrow-nudge text-xs transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">→</span>
                   <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-accent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]" />
                 </span>
               </div>
@@ -742,19 +824,22 @@ const BrandStorySection = ({ section }: { section?: any }) => {
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
         {/* Left: Framed Brand Image */}
-        <div className="lg:col-span-6 relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[3/4] overflow-hidden rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.08)] border border-[#e4dcc8] group bg-[#f5f1e8]">
+        <div className="home-story-media lg:col-span-6 relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[3/4] overflow-hidden rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.08)] border border-[#e4dcc8] group bg-[#f5f1e8]">
           <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+            className="home-ken-burns absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url('${section?.imageUrl ? getImageUrl(section.imageUrl) : 'https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=1887&auto=format&fit=crop'}')` }}
           ></div>
-          <div className="absolute inset-0 border border-accent/20 m-2.5 sm:m-3 pointer-events-none rounded-[1px]"></div>
+          <div className="absolute inset-0 border border-accent/30 group-hover:border-accent/65 m-2.5 sm:m-3 pointer-events-none rounded-[1px] transition-colors duration-500"></div>
+          <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-accent/70 pointer-events-none transition-all duration-500 group-hover:w-12 group-hover:h-12" aria-hidden="true" />
+          <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-accent/70 pointer-events-none transition-all duration-500 group-hover:w-12 group-hover:h-12" aria-hidden="true" />
         </div>
 
         {/* Right: Editorial Story */}
-        <div className="lg:col-span-6 flex flex-col justify-center">
+        <div className="home-story-copy lg:col-span-6 flex flex-col justify-center">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
               <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
+              <Sparkles className="w-3 h-3 text-accent home-spin-slow" aria-hidden="true" />
               <span className="text-accent text-[10px] font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] block font-medium">
                 {sanitizeText(section?.subtitle || 'OUR HERITAGE')}
               </span>
@@ -796,11 +881,11 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
             </span>
             <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
+          <h2 className="home-heading-reveal font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
             {sanitizeText(section?.title || 'Featured Products')}
           </h2>
           {section?.description && (
-            <p className="mt-2 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
+            <p className="home-sub-reveal mt-2 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
               {sanitizeText(section.description)}
             </p>
           )}
@@ -826,7 +911,7 @@ const FeaturedProductsSection = ({ products, section }: { products: any[], secti
       <div className="mt-10 sm:mt-14 flex justify-center">
         <Link
           to="/collections"
-          className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink transition-all duration-300 shadow-xs rounded-[2px]"
+          className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(18,28,42,0.16)] transition-all duration-300 shadow-xs rounded-[2px] gold-shimmer-btn"
         >
           VIEW ALL PRODUCTS
         </Link>
@@ -849,10 +934,10 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
             </span>
             <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
+          <h2 className="home-heading-reveal font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
             Curated Gift Sets
           </h2>
-          <p className="mt-2 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
+          <p className="home-sub-reveal mt-2 font-body-md text-on-surface-variant text-xs sm:text-sm max-w-xl leading-relaxed font-light">
             Exquisite fragrance selections presented in handcrafted luxury packaging, designed for unforgettable gifting.
           </p>
         </div>
@@ -877,7 +962,7 @@ const CuratedGiftSetsSection = ({ giftSets }: { giftSets: GiftSet[] }) => {
       <div className="mt-10 sm:mt-14 flex justify-center">
         <Link
           to="/gift-sets"
-          className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink transition-all duration-300 shadow-xs rounded-[2px]"
+          className="bg-ink text-white px-10 sm:px-12 py-3.5 sm:py-4 text-[10.5px] sm:text-[11px] font-label-md uppercase tracking-[0.2em] font-medium hover:bg-accent hover:text-ink hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(18,28,42,0.16)] transition-all duration-300 shadow-xs rounded-[2px] gold-shimmer-btn"
         >
           VIEW ALL GIFT SETS
         </Link>
@@ -892,18 +977,35 @@ const PromoBannerSection = ({ banners }: { banners: any[] }) => {
 
   return (
     <section className="py-10 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
-      <div className="relative h-[420px] xs:h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden flex items-center justify-center text-center rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.1)]">
-        <div className="absolute inset-0 z-0">
+      <div className="relative h-[420px] xs:h-[460px] sm:h-[520px] md:h-[580px] w-full overflow-hidden flex items-center justify-center text-center rounded-[2px] shadow-[0_16px_40px_rgba(18,28,42,0.1)] group">
+        <div className="absolute inset-0 z-0 overflow-hidden">
           <div
-            className="w-full h-full bg-cover bg-center transition-transform duration-[15000ms] scale-105 hover:scale-110"
+            className="home-promo-drift w-full h-full bg-cover bg-center"
             style={{ backgroundImage: `url('${getImageUrl(banner.imageUrl)}')` }}
           ></div>
           <div className="absolute inset-0 bg-black/35"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(25,15,5,0.45)_0%,_rgba(25,15,5,0.15)_45%,_transparent_75%)]"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25"></div>
+          <div className="home-promo-aura absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(212,175,55,0.28)_0%,_rgba(25,15,5,0.28)_48%,_transparent_78%)] pointer-events-none"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25"></div>
+          {PROMO_MOTES.map((m, idx) => (
+            <span
+              key={idx}
+              className="home-mote"
+              aria-hidden="true"
+              style={
+                {
+                  left: m.left,
+                  width: m.size,
+                  height: m.size,
+                  '--mote-dur': m.dur,
+                  '--mote-delay': m.delay,
+                  '--mote-drift': m.drift,
+                } as React.CSSProperties
+              }
+            />
+          ))}
         </div>
 
-        <div className="relative z-10 px-4 sm:px-6 w-full max-w-[850px] flex flex-col items-center">
+        <div className="home-promo-copy relative z-10 px-4 sm:px-6 w-full max-w-[850px] flex flex-col items-center">
           <div className="flex flex-col items-center mb-6 sm:mb-8 text-center" style={{ textShadow: '0 2px 18px rgba(0,0,0,0.6)' }}>
             <span className="text-accent text-[10px] sm:text-xs font-label-md uppercase tracking-[0.3em] sm:tracking-[0.35em] mb-3 sm:mb-4 font-medium">
               EXCLUSIVE CREATIONS
@@ -918,7 +1020,7 @@ const PromoBannerSection = ({ banners }: { banners: any[] }) => {
           {banner.buttonUrl && (
             <Link
               to={banner.buttonUrl}
-              className="bg-[#cda64b] text-[#0a1118] px-8 sm:px-10 py-3 sm:py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#b8913d] hover:scale-[1.02] shadow-[0_4px_20px_rgba(205,166,75,0.3)] transition-all duration-300 rounded-[2px] gold-shimmer-btn"
+              className="home-cta-sheen bg-[#cda64b] text-[#0a1118] px-8 sm:px-10 py-3 sm:py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#d8b35a] hover:-translate-y-0.5 hover:scale-[1.03] shadow-[0_4px_20px_rgba(205,166,75,0.35)] hover:shadow-[0_10px_30px_rgba(205,166,75,0.45)] transition-all duration-300 rounded-[2px]"
             >
               {sanitizeText(banner.buttonText || 'EXPLORE PRODUCTS')}
             </Link>
@@ -952,7 +1054,7 @@ const WhyChooseUsSection = ({ items, section }: { items: any[], section?: any })
           </span>
           <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
+        <h2 className="home-heading-reveal font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
           {sanitizeText(section?.title || 'Why Choose Al Ahad Attars')}
         </h2>
       </div>
@@ -962,9 +1064,9 @@ const WhyChooseUsSection = ({ items, section }: { items: any[], section?: any })
         {displayItems.map((item) => (
           <div
             key={item.id}
-            className="stagger-card flex flex-col items-center p-4 sm:p-6 bg-white rounded-[2px] border border-[#e4dcc8]/70 shadow-xs hover:border-accent/40 hover:shadow-sm hover:-translate-y-1 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="stagger-card home-promise-card flex flex-col items-center p-4 sm:p-6 bg-white rounded-[2px] border border-[#e4dcc8]/70 shadow-xs hover:border-accent/55 hover:shadow-[0_14px_34px_rgba(18,28,42,0.08)] hover:-translate-y-1.5 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-accent/10 border border-accent/25 flex items-center justify-center mb-3 sm:mb-4 shrink-0">
+            <div className="home-promise-orb w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-accent/10 border border-accent/25 flex items-center justify-center mb-3 sm:mb-4 shrink-0">
               {getWhyIcon(item.icon, item.title)}
             </div>
             <h4 className="font-serif text-[11px] sm:text-xs md:text-sm text-ink mb-1.5 sm:mb-2 font-normal tracking-wider uppercase">
@@ -993,11 +1095,11 @@ const TestimonialsSection = ({ testimonials, section }: { testimonials: any[], s
           </span>
           <span className="w-5 sm:w-6 h-px bg-accent/60 hairline-draw" aria-hidden="true" />
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
+        <h2 className="home-heading-reveal font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-normal tracking-wide">
           {sanitizeText(section?.title || 'Client Experiences')}
         </h2>
         {section?.description && (
-          <p className="mt-3 font-body-md text-on-surface-variant max-w-2xl mx-auto text-xs sm:text-sm leading-relaxed font-light">
+          <p className="home-sub-reveal mt-3 font-body-md text-on-surface-variant max-w-2xl mx-auto text-xs sm:text-sm leading-relaxed font-light">
             {sanitizeText(section.description)}
           </p>
         )}
@@ -1011,13 +1113,19 @@ const TestimonialsSection = ({ testimonials, section }: { testimonials: any[], s
         {testimonials.map(test => (
           <div
             key={test.id}
-            className="snap-start shrink-0 w-[80vw] xs:w-[320px] sm:w-[360px] md:w-[390px] bg-white p-6 sm:p-8 rounded-[2px] border border-[#e4dcc8] flex flex-col items-center text-center shadow-[0_6px_24px_rgba(18,28,42,0.03)] hover:shadow-[0_12px_36px_rgba(18,28,42,0.07)] transition-all duration-300"
+            className="stagger-card group snap-start shrink-0 w-[80vw] xs:w-[320px] sm:w-[360px] md:w-[390px] bg-white p-6 sm:p-8 rounded-[2px] border border-[#e4dcc8] hover:border-accent/65 hover:-translate-y-2 flex flex-col items-center text-center shadow-[0_6px_24px_rgba(18,28,42,0.03)] hover:shadow-[0_20px_44px_rgba(212,175,55,0.14)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] relative"
           >
+            <span
+              className="home-quote-mark font-serif text-5xl leading-none text-accent select-none mb-1"
+              aria-hidden="true"
+            >
+              “
+            </span>
             <div className="flex gap-1 text-accent mb-4 sm:mb-5">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`w-3.5 h-3.5 ${i < test.rating ? 'text-accent fill-accent' : 'text-[#e4dcc8]'
+                  className={`home-star-twinkle w-3.5 h-3.5 ${i < test.rating ? 'text-accent fill-accent' : 'text-[#e4dcc8]'
                     }`}
                 />
               ))}

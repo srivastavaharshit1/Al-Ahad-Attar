@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
 import type { GiftSet } from '../../types/giftSet';
 import { useWishlist } from '../../hooks/useWishlist';
+import { WishlistButton } from '../common/WishlistButton';
 import { formatPrice } from '../../utils/formatPrice';
 import { getImageUrl } from '../../utils/getImageUrl';
 import { sanitizeText } from '../../utils/textUtils';
@@ -107,7 +108,6 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [heartPulsing, setHeartPulsing] = useState(false);
 
   // Authoritative price calculation
   const hasSale =
@@ -146,8 +146,6 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setHeartPulsing(true);
-    setTimeout(() => setHeartPulsing(false), 600);
     if (inWishlist) {
       removeFromWishlist(wishlistKey);
     } else {
@@ -175,19 +173,12 @@ export const GiftSetCard: React.FC<GiftSetCardProps> = ({ giftSet, className = '
         )}
 
         {/* Wishlist Button (Top Right) */}
-        <button
-          type="button"
-          onClick={handleToggleWishlist}
-          className="wishlist-btn-pop absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E4DCC8]/70 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8A55E]"
-          aria-pressed={inWishlist}
-          aria-label={inWishlist ? `Remove ${giftSet.name} from wishlist` : `Add ${giftSet.name} to wishlist`}
-        >
-          <Heart
-            className={`w-4 h-4 transition-colors duration-300 ${
-              inWishlist ? 'text-[#C8A55E] fill-[#C8A55E]' : 'text-[#121C2A]/70 hover:text-[#C8A55E]'
-            } ${heartPulsing ? 'animate-heart-pulse' : ''}`}
-          />
-        </button>
+        <WishlistButton
+          inWishlist={inWishlist}
+          onToggle={handleToggleWishlist}
+          ariaLabel={inWishlist ? `Remove ${giftSet.name} from wishlist` : `Add ${giftSet.name} to wishlist`}
+          className="absolute top-1.5 right-1.5 z-10"
+        />
 
         {/* Gift Set Image Link */}
         <Link

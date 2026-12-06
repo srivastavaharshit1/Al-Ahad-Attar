@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingCart, Sparkles } from 'lucide-react';
+import { ShoppingCart, Sparkles } from 'lucide-react';
 import type { Product } from '../../types';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
@@ -9,6 +9,7 @@ import { getImageUrl } from '../../utils/getImageUrl';
 import { usePromotions } from '../../context/PromotionContext';
 import { getPromoBadge } from '../../utils/promotionHelpers';
 import { StarRating } from '../common/StarRating';
+import { WishlistButton } from '../common/WishlistButton';
 import { BottleSelectionModal } from './BottleSelectionModal';
 import { resolveProductImage } from '../../utils/productUtils';
 import { sanitizeText } from '../../utils/textUtils';
@@ -23,21 +24,20 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
   const [showBottleModal, setShowBottleModal] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [heartPulsing, setHeartPulsing] = useState(false);
   // For Product details (ProductResponse)
   const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null;
-  
+
   // The backend summary image (thumbnail) is the primary source of truth.
   let selectedImage = (product as any).thumbnail;
-  
+
   // Local fallback (only triggers if we are passed a detailed Product without a thumbnail)
   if (!selectedImage && product.images && product.images.length > 0) {
     selectedImage = resolveProductImage(product.images, defaultType);
   }
 
   const image = selectedImage || '';
-  const secondaryImage = product.images && product.images.length > 1 
-    ? (typeof product.images[1] === 'string' ? (product.images[1] as string) : (product.images[1] as any)?.imageUrl || null) 
+  const secondaryImage = product.images && product.images.length > 1
+    ? (typeof product.images[1] === 'string' ? (product.images[1] as string) : (product.images[1] as any)?.imageUrl || null)
     : null;
 
   // ── Preferred-size resolution ─────────────────────────────────────────────
@@ -127,7 +127,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
 
     const isBakhoorCategory = product.category?.type === 'BAKHOOR' || (product as any).categoryType === 'BAKHOOR' || product.category?.name?.toLowerCase() === 'bakhoor';
     const isFragranceVariant = (isAttar || isPerfume) && !isBakhoorCategory;
-    
+
     if (isFragranceVariant) {
       setShowBottleModal(true);
     } else {
@@ -137,10 +137,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
 
   const addToCartWithBottle = (bottle: any | null) => {
     if (!variantId) return;
-    
+
     const bottlePrice = bottle?.price || 0;
     const basePrice = price + bottlePrice;
-    
+
     addItem({
       id: '',
       productId: product.id.toString(),
@@ -164,9 +164,8 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!variantId) return;
-    setHeartPulsing(true);
-    setTimeout(() => setHeartPulsing(false), 600);
     if (inWishlist) {
       removeFromWishlist(variantId.toString());
     } else {
@@ -183,37 +182,30 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
         selectedSize={size}
         productType={isPerfume ? 'PERFUME' : isAttar ? 'ATTAR' : ''}
       />
-      <div className="group flex flex-col bg-white rounded-[2px] border border-[#e4dcc8]/70 hover:border-accent/50 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_16px_36px_rgba(18,28,42,0.08)] overflow-hidden h-full">
+      <div className="group flex flex-col bg-white rounded-[2px] border border-[#e4dcc8]/70 hover:border-accent/55 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 shadow-[0_4px_20px_rgba(18,28,42,0.03)] hover:shadow-[0_20px_44px_rgba(18,28,42,0.12)] overflow-hidden h-full">
         {/* 1:1 Image Container */}
         <div className="product-media relative aspect-square bg-[#f5f1e8] overflow-hidden">
           {/* Promo / Featured Badges */}
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
             {badgeText && (
-              <span className="bg-accent text-ink text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
+              <span className="home-badge-sheen bg-accent text-ink text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
                 {badgeText}
               </span>
             )}
             {product.featured && !badgeText && (
-              <span className="bg-ink text-accent text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
+              <span className="home-badge-sheen bg-ink text-accent text-[9px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-[1px] shadow-sm">
                 Featured
               </span>
             )}
           </div>
 
           {/* Wishlist Button */}
-          <button
-            onClick={handleToggleWishlist}
-            className="wishlist-btn-pop absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 w-11 h-11 min-w-[44px] min-h-[44px] bg-white/95 backdrop-blur-md rounded-full border border-[#e4dcc8]/70 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 hover:bg-white hover:border-accent shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
-            aria-pressed={inWishlist}
-            title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-            aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-          >
-            <Heart
-              className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors duration-300 ${
-                inWishlist ? 'text-accent fill-accent' : 'text-ink/80 hover:text-accent'
-              } ${heartPulsing ? 'animate-heart-pulse' : ''}`}
-            />
-          </button>
+          <WishlistButton
+            inWishlist={inWishlist}
+            onToggle={handleToggleWishlist}
+            disabled={!variantId}
+            className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 z-10"
+          />
 
           {/* Out of stock overlay */}
           {stock === 0 && (
