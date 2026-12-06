@@ -261,20 +261,22 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product, de
           </Link>
 
           {/* Desktop Floating Action Bar on Hover */}
-          <div className="absolute bottom-0 left-0 w-full p-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] hidden md:flex gap-2 z-10 bg-gradient-to-t from-black/25 via-transparent to-transparent">
-            <button
-              onClick={handleQuickView}
-              className="flex-1 bg-white/95 backdrop-blur-sm py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink hover:bg-ink hover:text-accent transition-colors border border-ink/10 rounded-[1px] shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-            >
-              Quick View
-            </button>
-            <button
-              onClick={handleAddToCart}
-              disabled={!variantId || stock === 0}
-              className="flex-1 bg-ink py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-accent hover:text-ink transition-colors disabled:opacity-50 disabled:hover:bg-ink disabled:hover:text-white rounded-[1px] shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-            >
-              Add to Cart
-            </button>
+          <div className="absolute inset-x-0 bottom-0 px-2 pb-2.5 pt-4 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hidden md:flex justify-center z-10 pointer-events-none">
+            <div data-testid="card-action-dock" className="pointer-events-auto w-full flex items-center gap-1 p-1 rounded-[9999px] bg-[#fbf9f5]/95 backdrop-blur-md border border-[#e4dcc8] shadow-[0_8px_22px_rgba(18,28,42,0.12)]">
+              <button
+                onClick={handleQuickView}
+                className="flex-1 min-w-0 h-8 px-1.5 inline-flex items-center justify-center rounded-[9999px] text-[8.5px] font-semibold uppercase tracking-[0.06em] text-ink/85 hover:text-ink hover:bg-[#efe8d8]/80 active:scale-[0.98] transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+              >
+                Quick View
+              </button>
+              <button
+                onClick={handleAddToCart}
+                disabled={!variantId || stock === 0}
+                className="flex-1 min-w-0 h-8 px-1.5 inline-flex items-center justify-center rounded-[9999px] bg-ink text-[#fbf9f5] border border-accent/30 text-[8.5px] font-semibold uppercase tracking-[0.06em] hover:bg-accent hover:text-ink hover:border-accent active:scale-[0.98] transition-all duration-200 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-ink disabled:hover:text-[#fbf9f5] whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+              >
+                Add to Cart
+              </button>
+            </div>
           </div>
 
           {/* Mobile Quick Add Floating Button (accessible on touch devices) */}
