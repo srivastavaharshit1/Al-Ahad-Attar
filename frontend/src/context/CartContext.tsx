@@ -3,7 +3,22 @@ import type { CartItem } from '../types';
 import { storage } from '../utils/storage';
 import { useAuth } from '../hooks/useAuth';
 import { cartService } from '../services/cartService';
+import { apiClient } from '../api/axios';
+import { resolveProductImage } from '../utils/productUtils';
 import toast from 'react-hot-toast';
+
+const getCartImageKey = (item: {
+  isGiftSet?: boolean;
+  giftSet?: boolean;
+  giftSetId?: number;
+  productId?: string | number;
+  variantId?: string | number;
+}) => {
+  if (item.isGiftSet || item.giftSet || item.giftSetId) {
+    return `gs:${item.giftSetId ?? ''}`;
+  }
+  return `v:${item.variantId ?? item.productId ?? ''}`;
+};
 
 interface CartContextType {
   items: CartItem[];
@@ -63,6 +78,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const quantityUpdateTokens = useRef<Map<string, symbol>>(new Map());
   const pendingQuantities = useRef<Map<string, number>>(new Map());
   const pendingRemovals = useRef<Set<string>>(new Set());
+  const knownImages = useRef<Map<string, string>>(new Map());
+  const attemptedImageHydration = useRef<Set<string>>(new Set());
 
   const setIsGiftWrapped = useCallback((isWrapped: boolean) => {
     setIsGiftWrappedState(isWrapped);
@@ -104,13 +121,18 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         
         const optimisticQty = pendingQuantities.current.get(id);
         const finalQuantity = optimisticQty !== undefined ? optimisticQty : i.quantity;
-        
+        const imgKey = getCartImageKey(i);
+        const resolvedImage = i.image || existing?.image || knownImages.current.get(imgKey) || '';
+        if (resolvedImage) {
+          knownImages.current.set(imgKey, resolvedImage);
+        }
+
         return {
           id,
           productId: i.productId ? i.productId.toString() : undefined,
           variantId: i.variantId ? i.variantId.toString() : undefined,
           name: i.name,
-          image: i.image,
+          image: resolvedImage,
           size: i.size,
           quantity: finalQuantity,
           price: Number(i.finalPrice || i.price),
@@ -203,6 +225,71 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     storage.set('cart_manual_promo', manuallySelectedPromotionId);
   }, [couponCode, discount, manuallySelectedPromotionId]);
 
+  // Hydrate missing item thumbnails when backend cart responses omit image URLs
+  useEffect(() => {
+    const cachedUpdates = new Map<string, string>();
+    const toFetch: CartItem[] = [];
+
+    items.forEach((item) => {
+      if (item.image || item.isGiftSet || !item.variantId) return;
+      const key = getCartImageKey(item);
+      const cached = knownImages.current.get(key);
+      if (cached) {
+        cachedUpdates.set(key, cached);
+      } else if (!attemptedImageHydration.current.has(key)) {
+        attemptedImageHydration.current.add(key);
+        toFetch.push(item);
+      }
+    });
+
+    if (cachedUpdates.size > 0) {
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.image) return item;
+          const hit = cachedUpdates.get(getCartImageKey(item));
+          return hit ? { ...item, image: hit } : item;
+        })
+      );
+    }
+
+    if (toFetch.length === 0) return;
+
+    let cancelled = false;
+    Promise.allSettled(
+      toFetch.map(async (item) => {
+        const res = await apiClient.get(`/variants/${item.variantId}`);
+        const variant = res?.data?.data;
+        if (!variant) return null;
+        const resolved =
+          resolveProductImage(variant.productImages, variant.productType) ||
+          variant.imageUrl ||
+          '';
+        return resolved ? { key: getCartImageKey(item), url: resolved } : null;
+      })
+    ).then((results) => {
+      if (cancelled) return;
+      const resolvedMap = new Map<string, string>();
+      results.forEach((r) => {
+        if (r.status === 'fulfilled' && r.value) {
+          knownImages.current.set(r.value.key, r.value.url);
+          resolvedMap.set(r.value.key, r.value.url);
+        }
+      });
+      if (resolvedMap.size === 0) return;
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.image) return item;
+          const hit = resolvedMap.get(getCartImageKey(item));
+          return hit ? { ...item, image: hit } : item;
+        })
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
   // Guest cart evaluation
   useEffect(() => {
     if (isAuthenticated || !isLoaded) return;
@@ -257,6 +344,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   ]);
 
   const addItem = useCallback(async (item: CartItem) => {
+    if (item.image) {
+      knownImages.current.set(getCartImageKey(item), item.image);
+    }
     if (isAuthenticated) {
       try {
         if (item.isGiftSet && item.giftSetId) {

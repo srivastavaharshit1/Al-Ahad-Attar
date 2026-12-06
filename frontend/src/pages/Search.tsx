@@ -309,7 +309,7 @@ export const Search: React.FC = () => {
 
                         <Link
                           to={`/product/${item.id}`}
-                          className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-ink text-[#fbf9f5] border border-accent/30 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-accent hover:text-ink hover:border-accent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                          className="inline-flex items-center justify-center h-9 px-5 rounded-[9999px] bg-ink text-[#fbf9f5] border border-accent/30 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-accent hover:text-ink hover:border-accent transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                         >
                           View Product
                         </Link>
